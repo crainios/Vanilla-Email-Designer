@@ -1,0 +1,132 @@
+export default {
+    app: {
+        components: 'Composants',
+        properties: 'Propriétés',
+        selectBlock: 'Sélectionnez un bloc.',
+        empty: 'Ajoutez un premier composant depuis la colonne de gauche.',
+        close: 'Fermer'
+    },
+    components: {
+        header: 'En-tête',
+        heading: 'Titre',
+        text: 'Texte',
+        image: 'Image',
+        button: 'Bouton',
+        divider: 'Séparateur',
+        spacer: 'Espacement',
+        oneColumn: '1 colonne',
+        twoColumns: '2 colonnes',
+        footer: 'Bas de page'
+    },
+    toolbar: {
+        undo: 'Annuler',
+        redo: 'Rétablir',
+        desktop: 'Ordinateur',
+        mobile: 'Mobile',
+        bold: 'Gras',
+        italic: 'Italique',
+        underline: 'Souligné',
+        fontSize: 'Taille',
+        textColor: 'Couleur du texte',
+        alignLeft: 'Aligner à gauche',
+        alignCenter: 'Centrer',
+        alignRight: 'Aligner à droite',
+        justify: 'Justifier',
+        link: 'Lien',
+        unlink: 'Supprimer le lien',
+        removeFormat: 'Supprimer la mise en forme',
+        insertComponent: 'Insérer un composant',
+        moveUp: 'Monter',
+        moveDown: 'Descendre',
+        duplicate: 'Dupliquer',
+        delete: 'Supprimer'
+    },
+    defaults: {
+        heading: 'Votre titre',
+        text: '<p>Votre texte ici…</p>',
+        column: '<p>Contenu de la colonne…</p>',
+        leftColumn: '<p>Colonne gauche…</p>',
+        rightColumn: '<p>Colonne droite…</p>',
+        newText: '<p>Nouveau texte…</p>',
+        headerAlt: 'En-tête',
+        footerText: 'Vous recevez cette newsletter.',
+        unsubscribe: 'Se désabonner',
+        online: 'Voir la version en ligne',
+        button: 'En savoir plus'
+    },
+    properties: {
+        text: 'Texte',
+        size: 'Taille',
+        color: 'Couleur',
+        padding: 'Marge interne',
+        imageUrl: 'URL image',
+        altText: 'Texte alternatif',
+        link: 'Lien',
+        widthPercent: 'Largeur %',
+        background: 'Fond',
+        thickness: 'Épaisseur',
+        height: 'Hauteur',
+        gap: 'Espace entre colonnes',
+        leftWidth: 'Largeur gauche %',
+        rightWidth: 'Largeur droite %',
+        alignment: 'Alignement',
+        footerAlignment: 'Alignement du footer',
+        socialAlignment: 'Alignement des pictos',
+        iconSize: 'Taille des pictos',
+        spacing: 'Espacement',
+        border: 'Bordure',
+        borderWidth: 'Épaisseur',
+        borderColor: 'Couleur',
+        unsubscribeLabel: 'Libellé désabonnement',
+        onlineLabel: 'Libellé version en ligne',
+        onlineVersion: 'Version en ligne',
+        showLink: 'Afficher le lien',
+        textColor: 'Couleur du texte',
+        linkColor: 'Couleur des liens',
+        socialSites: 'Réseaux sociaux / sites',
+        type: 'Type',
+        url: 'URL',
+        linkNumber: 'Lien {number}',
+        chooseMedia: 'Choisir dans la médiathèque'
+    },
+    hints: {
+        headingInline: 'Vous pouvez aussi modifier ce titre directement dans la newsletter.',
+        textInline: 'Cliquez dans le texte de la newsletter pour le modifier directement.',
+        oneColumn: 'Cliquez directement dans la colonne pour modifier son contenu.',
+        twoColumns: 'Les deux colonnes sont éditables directement dans la newsletter.',
+        headerMedia: 'L’image de l’en-tête est choisie via la médiathèque de votre application.',
+        footerVariables: 'Le lien de désabonnement est exporté avec {{unsubscribe_url}}. La version en ligne utilise {{online_url}}.'
+    },
+    column: {
+        add: 'Ajouter :',
+        text: 'Texte',
+        image: 'Image',
+        button: 'Bouton'
+    },
+    footer: {
+        addLink: '+ Ajouter un lien'
+    },
+    social: {
+        facebook: 'Facebook',
+        instagram: 'Instagram',
+        linkedin: 'LinkedIn',
+        x: 'X',
+        youtube: 'YouTube',
+        tiktok: 'TikTok',
+        website: 'Site web',
+        link: 'Lien'
+    },
+    dialogs: {
+        json: 'JSON',
+        html: 'HTML email',
+        linkPrompt: 'Adresse du lien :'
+    },
+    messages: {
+        mediaNotConnected: 'Aucune médiathèque n’est connectée.',
+        imageSelectionFailed: 'EmailDesigner : sélection de l’image impossible',
+        oneFooter: 'Un seul bas de page est autorisé',
+        oneHeader: 'Un seul en-tête est autorisé',
+        invalidProject: 'Format de projet invalide',
+        invalidImage: 'Le fichier sélectionné n’est pas une image.'
+    }
+};

@@ -1,0 +1,32 @@
+# Changelog
+
+## 0.1.3
+
+- Expand public documentation
+- Document all components and project JSON format
+- Add complete integration example
+- Add email export / compatibility notes
+- Add release checklist
+- Add `CONTRIBUTING.md`, `SECURITY.md` and `.gitignore`
+- Improve the standalone demo with English / French switching
+- Add package metadata for public distribution
+
+## 0.1.2
+
+- Change project license from MIT to GNU Affero General Public License v3.0 (AGPL-3.0)
+- Add AI-assisted development disclosure in English and French
+- Update package metadata
+
+## 0.1.1
+
+- Fix immediate heading alignment refresh in the editor
+
+## 0.1.0
+
+- First public packaging as Vanilla Email Designer
+- English fallback dictionary
+- French language file
+- Deep-merged translation overrides
+- Generic media-library hook
+- JSON save/load
+- Email HTML export

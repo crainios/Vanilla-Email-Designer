@@ -1,0 +1,132 @@
+export default {
+    app: {
+        components: 'Components',
+        properties: 'Properties',
+        selectBlock: 'Select a block.',
+        empty: 'Add your first component from the left panel.',
+        close: 'Close'
+    },
+    components: {
+        header: 'Header',
+        heading: 'Heading',
+        text: 'Text',
+        image: 'Image',
+        button: 'Button',
+        divider: 'Divider',
+        spacer: 'Spacer',
+        oneColumn: '1 column',
+        twoColumns: '2 columns',
+        footer: 'Footer'
+    },
+    toolbar: {
+        undo: 'Undo',
+        redo: 'Redo',
+        desktop: 'Desktop',
+        mobile: 'Mobile',
+        bold: 'Bold',
+        italic: 'Italic',
+        underline: 'Underline',
+        fontSize: 'Size',
+        textColor: 'Text color',
+        alignLeft: 'Align left',
+        alignCenter: 'Center',
+        alignRight: 'Align right',
+        justify: 'Justify',
+        link: 'Link',
+        unlink: 'Remove link',
+        removeFormat: 'Remove formatting',
+        insertComponent: 'Insert a component',
+        moveUp: 'Move up',
+        moveDown: 'Move down',
+        duplicate: 'Duplicate',
+        delete: 'Delete'
+    },
+    defaults: {
+        heading: 'Your heading',
+        text: '<p>Your text here…</p>',
+        column: '<p>Column content…</p>',
+        leftColumn: '<p>Left column…</p>',
+        rightColumn: '<p>Right column…</p>',
+        newText: '<p>New text…</p>',
+        headerAlt: 'Header',
+        footerText: 'You are receiving this newsletter.',
+        unsubscribe: 'Unsubscribe',
+        online: 'View online',
+        button: 'Learn more'
+    },
+    properties: {
+        text: 'Text',
+        size: 'Size',
+        color: 'Color',
+        padding: 'Padding',
+        imageUrl: 'Image URL',
+        altText: 'Alternative text',
+        link: 'Link',
+        widthPercent: 'Width %',
+        background: 'Background',
+        thickness: 'Thickness',
+        height: 'Height',
+        gap: 'Column gap',
+        leftWidth: 'Left width %',
+        rightWidth: 'Right width %',
+        alignment: 'Alignment',
+        footerAlignment: 'Footer alignment',
+        socialAlignment: 'Icon alignment',
+        iconSize: 'Icon size',
+        spacing: 'Spacing',
+        border: 'Border',
+        borderWidth: 'Width',
+        borderColor: 'Color',
+        unsubscribeLabel: 'Unsubscribe label',
+        onlineLabel: 'Online version label',
+        onlineVersion: 'Online version',
+        showLink: 'Show link',
+        textColor: 'Text color',
+        linkColor: 'Link color',
+        socialSites: 'Social networks / websites',
+        type: 'Type',
+        url: 'URL',
+        linkNumber: 'Link {number}',
+        chooseMedia: 'Choose from media library'
+    },
+    hints: {
+        headingInline: 'You can also edit this heading directly in the newsletter.',
+        textInline: 'Click the newsletter text to edit it directly.',
+        oneColumn: 'Click directly in the column to edit its content.',
+        twoColumns: 'Both columns can be edited directly in the newsletter.',
+        headerMedia: 'The header image is selected through your application media library.',
+        footerVariables: 'The unsubscribe link is exported as {{unsubscribe_url}}. The online version uses {{online_url}}.'
+    },
+    column: {
+        add: 'Add:',
+        text: 'Text',
+        image: 'Image',
+        button: 'Button'
+    },
+    footer: {
+        addLink: '+ Add a link'
+    },
+    social: {
+        facebook: 'Facebook',
+        instagram: 'Instagram',
+        linkedin: 'LinkedIn',
+        x: 'X',
+        youtube: 'YouTube',
+        tiktok: 'TikTok',
+        website: 'Website',
+        link: 'Link'
+    },
+    dialogs: {
+        json: 'JSON',
+        html: 'Email HTML',
+        linkPrompt: 'Link address:'
+    },
+    messages: {
+        mediaNotConnected: 'No media library is connected.',
+        imageSelectionFailed: 'EmailDesigner: image selection failed',
+        oneFooter: 'Only one footer is allowed',
+        oneHeader: 'Only one header is allowed',
+        invalidProject: 'Invalid project format',
+        invalidImage: 'The selected file is not an image.'
+    }
+};

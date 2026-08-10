@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Vanilla Email Designer Demo</title>
+    <link rel="stylesheet" href="../src/email-designer.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eef1f5;
+        }
+
+        .demo-bar {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding: 10px 14px;
+            background: #fff;
+            border-bottom: 1px solid #d9dee5;
+        }
+
+        .demo-bar button {
+            padding: 6px 10px;
+            cursor: pointer;
+        }
+
+        #emailDesigner {
+            min-height: calc(100vh - 50px);
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-bar">
+        <strong>Vanilla Email Designer</strong>
+        <button type="button" id="langEn">English</button>
+        <button type="button" id="langFr">Français</button>
+    </div>
+
+    <div id="emailDesigner"></div>
+
+    <script type="module">
+        import EmailDesigner from '../src/EmailDesigner.js';
+        import fr from '../src/lang/fr.js';
+
+        let editor = null;
+        let project = null;
+
+        function mount(translations = null) {
+            if (editor) {
+                project = editor.getData();
+            }
+
+            document.getElementById('emailDesigner').innerHTML = '';
+
+            editor = new EmailDesigner('#emailDesigner', {
+                ...(translations ? { translations } : {}),
+                socialIconBaseUrl: '../src/assets/social/',
+
+                async onImageSelect() {
+                    const src = window.prompt(
+                        translations ? 'URL de l’image :' : 'Image URL:',
+                        'https://placehold.co/600x300'
+                    );
+
+                    if (!src) {
+                        return null;
+                    }
+
+                    return {
+                        src,
+                        alt: translations ? 'Image' : 'Image'
+                    };
+                }
+            });
+
+            if (project) {
+                editor.load(project);
+            }
+
+            window.editor = editor;
+        }
+
+        document.getElementById('langEn').addEventListener('click', () => {
+            mount();
+        });
+
+        document.getElementById('langFr').addEventListener('click', () => {
+            mount(fr);
+        });
+
+        mount();
+    </script>
+</body>
+</html>

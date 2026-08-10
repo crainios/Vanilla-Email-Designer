@@ -1,0 +1,11 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Optional package-manager artifacts
+node_modules/
