@@ -25,6 +25,8 @@ Vanilla Email Designer provides a block-based interface for composing HTML email
 - English fallback and French translation included
 - No framework and no build tool required
 
+![Vanilla Email Designer interface](docs/images/vanilla-email-designer.png)
+
 ## Quick start
 
 Clone or extract the project, then serve it over HTTP:
