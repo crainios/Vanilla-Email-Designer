@@ -31,6 +31,9 @@ export default class EmailDesigner {
         };
 
         this.selectedId = null;
+        this.selectedColumnId = null;
+        this.selectedColumnItemId = null;
+        this.previewMode = 'desktop';
         this.history = [];
         this.future = [];
         this.draggedId = null;
@@ -384,8 +387,36 @@ export default class EmailDesigner {
             if (preview) {
                 this.root.querySelectorAll('[data-preview]').forEach(btn => btn.classList.remove('is-active'));
                 preview.classList.add('is-active');
-                this.root.querySelector('[data-stage]').classList.toggle('is-mobile', preview.dataset.preview === 'mobile');
+                this.previewMode = preview.dataset.preview;
+                this.root.querySelector('[data-stage]').classList.toggle('is-mobile', this.previewMode === 'mobile');
+                this.renderEmail();
                 return;
+            }
+
+            const columnItem = event.target.closest('[data-column-item-id]');
+            if (columnItem && !event.target.closest('[data-column-move], [data-column-remove]')) {
+                const parentBlock = columnItem.closest('[data-block-id]');
+                const column = columnItem.closest('[data-column-id]');
+                if (parentBlock && column) {
+                    const inlineEdit = event.target.closest('[data-inline-edit]');
+                    this.selectColumnItem(
+                        parentBlock.dataset.blockId,
+                        column.dataset.columnId,
+                        columnItem.dataset.columnItemId,
+                        !inlineEdit
+                    );
+                    if (inlineEdit) {
+                        this.root.querySelectorAll('.bted-block').forEach(element => {
+                            element.classList.toggle('is-selected', element === parentBlock);
+                        });
+                        this.root.querySelectorAll('.bted-column-item').forEach(element => {
+                            element.classList.toggle('is-selected', element === columnItem);
+                            element.style.borderColor = element === columnItem ? '#0d6efd' : '';
+                        });
+                        this.renderProperties();
+                    }
+                    return;
+                }
             }
 
             const block = event.target.closest('[data-block-id]');
@@ -617,10 +648,11 @@ export default class EmailDesigner {
     }
 
     async handleImageAction(action) {
-        const block = this.state.blocks.find(b =>
+        const selectedColumnItem = this.getSelectedColumnItem();
+        const block = selectedColumnItem?.item || this.state.blocks.find(b =>
             b.id === this.selectedId && ['image', 'header'].includes(b.type)
         );
-        if (!block) return;
+        if (!block || !['image', 'header'].includes(block.type)) return;
 
         if (action === 'library') {
             if (typeof this.options.onImageSelect !== 'function') {
@@ -695,6 +727,8 @@ export default class EmailDesigner {
         });
 
         this.selectedId = block.id;
+        this.selectedColumnId = column.id;
+        this.selectedColumnItemId = item.id;
         this.render();
     }
 
@@ -727,6 +761,10 @@ export default class EmailDesigner {
         });
 
         this.selectedId = block.id;
+        if (this.selectedColumnItemId === itemId) {
+            this.selectedColumnId = null;
+            this.selectedColumnItemId = null;
+        }
         this.render();
     }
 
@@ -759,7 +797,7 @@ export default class EmailDesigner {
 
             if (item.type === 'text') {
                 return `
-                    <div class="bted-column-item" data-column-item-id="${item.id}">
+                    <div class="bted-column-item${item.id === this.selectedColumnItemId ? ' is-selected' : ''}" data-column-item-id="${item.id}" data-column-id="${column.id}" style="${item.id === this.selectedColumnItemId ? 'border-color:#0d6efd;' : ''}">
                         ${controls}
                         <div data-inline-edit="column-item-text"
                              data-column-id="${column.id}"
@@ -772,7 +810,7 @@ export default class EmailDesigner {
 
             if (item.type === 'image') {
                 return `
-                    <div class="bted-column-item" data-column-item-id="${item.id}">
+                    <div class="bted-column-item${item.id === this.selectedColumnItemId ? ' is-selected' : ''}" data-column-item-id="${item.id}" data-column-id="${column.id}" style="${item.id === this.selectedColumnItemId ? 'border-color:#0d6efd;' : ''}">
                         ${controls}
                         <div class="bted-column-image">
                             ${item.href ? `<a href="${this.escapeAttr(item.href)}" target="_blank" rel="noopener">` : ''}
@@ -786,7 +824,7 @@ export default class EmailDesigner {
 
             if (item.type === 'button') {
                 return `
-                    <div class="bted-column-item" data-column-item-id="${item.id}">
+                    <div class="bted-column-item${item.id === this.selectedColumnItemId ? ' is-selected' : ''}" data-column-item-id="${item.id}" data-column-id="${column.id}" style="${item.id === this.selectedColumnItemId ? 'border-color:#0d6efd;' : ''}">
                         ${controls}
                         <div style="text-align:${item.align};">
                             <a href="${this.escapeAttr(item.href)}"
@@ -1335,6 +1373,8 @@ export default class EmailDesigner {
     }
 
     selectBlock(id) {
+        this.selectedColumnId = null;
+        this.selectedColumnItemId = null;
         if (this.selectedId === id) {
             this.renderProperties();
             return;
@@ -1342,6 +1382,28 @@ export default class EmailDesigner {
 
         this.selectedId = id;
         this.render();
+    }
+
+    selectColumnItem(blockId, columnId, itemId, shouldRender = true) {
+        const block = this.state.blocks.find(candidate => candidate.id === blockId);
+        const column = block?.columns?.find(candidate => candidate.id === columnId);
+        const item = column?.items?.find(candidate => candidate.id === itemId);
+        if (!block || !column || !item) return;
+
+        this.selectedId = blockId;
+        this.selectedColumnId = columnId;
+        this.selectedColumnItemId = itemId;
+        if (shouldRender) this.render();
+    }
+
+    getSelectedColumnItem() {
+        if (!this.selectedId || !this.selectedColumnId || !this.selectedColumnItemId) return null;
+
+        const block = this.state.blocks.find(candidate => candidate.id === this.selectedId);
+        const column = block?.columns?.find(candidate => candidate.id === this.selectedColumnId);
+        const item = column?.items?.find(candidate => candidate.id === this.selectedColumnItemId);
+
+        return block && column && item ? { block, column, item } : null;
     }
 
     reorderBlock(draggedId, targetId, after) {
@@ -1374,6 +1436,9 @@ export default class EmailDesigner {
         const block = this.state.blocks.find(b => b.id === this.selectedId);
         if (!block) return;
 
+        const selectedColumnItem = this.getSelectedColumnItem();
+        const target = selectedColumnItem?.item || block;
+
         let normalized = value;
         if (inputType === 'checkbox') {
             normalized = Boolean(value);
@@ -1382,7 +1447,7 @@ export default class EmailDesigner {
         }
 
         const parts = path.split('.');
-        let cursor = block;
+        let cursor = target;
         for (let i = 0; i < parts.length - 1; i++) cursor = cursor[parts[i]];
         cursor[parts.at(-1)] = normalized;
 
@@ -1424,6 +1489,8 @@ export default class EmailDesigner {
         this.future.push(current);
         this.state = JSON.parse(this.history.at(-1));
         this.selectedId = null;
+        this.selectedColumnId = null;
+        this.selectedColumnItemId = null;
         this.render();
     }
 
@@ -1433,6 +1500,8 @@ export default class EmailDesigner {
         this.history.push(next);
         this.state = JSON.parse(next);
         this.selectedId = null;
+        this.selectedColumnId = null;
+        this.selectedColumnItemId = null;
         this.render();
     }
 
@@ -1570,15 +1639,16 @@ export default class EmailDesigner {
         if (block.type === 'two-columns') {
             const left = block.columns[0];
             const right = block.columns[1];
+            const mobilePreview = this.previewMode === 'mobile';
             return `
                 <div class="bted-columns bted-columns-two"
-                     style="padding:${o.padding}px;background:${o.backgroundColor};gap:${o.gap}px;">
+                     style="padding:${o.padding}px;background:${o.backgroundColor};gap:${mobilePreview ? 0 : o.gap}px;${mobilePreview ? 'display:block;' : ''}">
                     <div class="bted-column"
-                         style="flex:0 0 calc(${o.leftWidth}% - ${o.gap / 2}px);">
+                         style="${mobilePreview ? 'width:100%;margin-bottom:12px;box-sizing:border-box;' : `flex:0 0 calc(${o.leftWidth}% - ${o.gap / 2}px);`}">
                         ${this.renderColumnItems(block, left)}
                     </div>
                     <div class="bted-column"
-                         style="flex:0 0 calc(${o.rightWidth}% - ${o.gap / 2}px);">
+                         style="${mobilePreview ? 'width:100%;box-sizing:border-box;' : `flex:0 0 calc(${o.rightWidth}% - ${o.gap / 2}px);`}">
                         ${this.renderColumnItems(block, right)}
                     </div>
                 </div>
@@ -1656,6 +1726,48 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
         const number = (label, prop, value, min = 0, max = 100) => fields.push(this.field(label, `<input type="number" min="${min}" max="${max}" data-prop="${prop}" value="${value}">`));
         const color = (label, prop, value) => fields.push(this.field(label, `<input type="color" data-prop="${prop}" value="${value}">`));
         const select = (label, prop, value, values) => fields.push(this.field(label, `<select data-prop="${prop}">${values.map(v => `<option value="${v}" ${v === value ? 'selected' : ''}>${v}</option>`).join('')}</select>`));
+
+        const selectedColumnItem = this.getSelectedColumnItem();
+        if (selectedColumnItem) {
+            const item = selectedColumnItem.item;
+
+            if (item.type === 'text') {
+                fields.push(this.field('HTML du texte', `<textarea data-prop="content" rows="8">${this.escapeHtml(item.content)}</textarea>`));
+                number(this.t('properties.size'), 'fontSize', item.fontSize || 16, 9, 72);
+                color(this.t('properties.color'), 'color', item.color || '#374151');
+                select(this.t('properties.alignment'), 'align', item.align || 'left', ['left', 'center', 'right', 'justify']);
+            }
+
+            if (item.type === 'image') {
+                fields.push(`
+                    <div class="bted-image-actions">
+                        <button type="button" data-image-action="library">${this.t('properties.chooseMedia')}</button>
+                    </div>
+                `);
+                if (item.src) {
+                    fields.push(`
+                        <div class="bted-image-preview">
+                            <img src="${this.escapeAttr(item.src)}" alt="${this.escapeAttr(item.alt)}">
+                        </div>
+                    `);
+                }
+                text(this.t('properties.imageUrl'), 'src', item.src);
+                text(this.t('properties.altText'), 'alt', item.alt);
+                text(this.t('properties.link'), 'href', item.href);
+                number(this.t('properties.widthPercent'), 'width', item.width, 10, 100);
+            }
+
+            if (item.type === 'button') {
+                text(this.t('properties.text'), 'content', item.content);
+                text(this.t('properties.link'), 'href', item.href);
+                color(this.t('properties.background'), 'backgroundColor', item.backgroundColor);
+                color(this.t('properties.textColor'), 'color', item.color);
+                select(this.t('properties.alignment'), 'align', item.align || 'left', ['left', 'center', 'right']);
+            }
+
+            container.innerHTML = fields.join('');
+            return;
+        }
 
         if (block.type === 'heading') {
             fields.push(`<div class="bted-inline-hint">${this.t('hints.headingInline')}</div>`);
@@ -1910,6 +2022,8 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
         }
 
         this.selectedId = null;
+        this.selectedColumnId = null;
+        this.selectedColumnItemId = null;
         this.history = [];
         this.future = [];
         this.pushHistory();
