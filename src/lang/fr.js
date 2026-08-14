@@ -41,6 +41,15 @@ export default {
         duplicate: 'Dupliquer',
         delete: 'Supprimer'
     },
+    emailSize: {
+        estimated: 'Poids estimé',
+        limit: 'Limite',
+        kilobytes: 'Ko',
+        megabytes: 'Mo',
+        normal: 'Le poids estimé du message reste sous le seuil d’avertissement.',
+        near: 'Le poids estimé du message approche de la limite configurée.',
+        exceeded: 'Le poids estimé du message dépasse la limite configurée.'
+    },
     defaults: {
         heading: 'Votre titre',
         text: '<p>Votre texte ici…</p>',

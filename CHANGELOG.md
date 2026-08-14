@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.4
+
+- Estimate the UTF-8 HTML and embedded-image MIME/base64 message size
+- Add a configurable `settings.maxEmailSizeKb` warning threshold
+- Show normal, near-limit and exceeded states without blocking save or export
+- Accept optional `size` and `embedded` metadata from `onImageSelect()`
+- Preserve JSON schema v1 compatibility and migrate older projects
+- Configure the size limit only through the initialization option and use it when loading projects
+- Keep the compact size indicator readable when older language files are still present
+- Include the latest nested-column and insert-menu fixes
+
 ## 0.1.3
 
 - Expand public documentation
