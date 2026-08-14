@@ -6,6 +6,8 @@ A lightweight visual email designer written in **Vanilla JavaScript**.
 
 Vanilla Email Designer provides a block-based interface for composing HTML emails while keeping the editable project structure separate from the exported email HTML.
 
+**[Try the live demo](https://anshare.net/crainios/Vanilla-Email-Designer/)**
+
 ## Features
 
 - Visual block editor
