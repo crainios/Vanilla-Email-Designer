@@ -19,6 +19,7 @@ import EmailDesigner from '/vendor/vanilla-email-designer/src/EmailDesigner.js';
 import fr from '/vendor/vanilla-email-designer/src/lang/fr.js';
 
 const editor = new EmailDesigner('#emailDesigner', {
+    maxEmailSizeKb: 1024,
     translations: fr,
     socialIconBaseUrl: '/vendor/vanilla-email-designer/src/assets/social/',
 
@@ -31,7 +32,9 @@ const editor = new EmailDesigner('#emailDesigner', {
 
         return {
             src: image.url,
-            alt: image.alt || ''
+            alt: image.alt || '',
+            size: image.size,
+            embedded: true
         };
     }
 });

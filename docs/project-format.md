@@ -10,7 +10,8 @@ Current project schema version:
   "settings": {
     "width": 600,
     "backgroundColor": "#f3f4f6",
-    "contentBackgroundColor": "#ffffff"
+    "contentBackgroundColor": "#ffffff",
+    "maxEmailSizeKb": 1024
   },
   "blocks": []
 }
@@ -38,13 +39,18 @@ Current value:
 
 Global email settings.
 
+`maxEmailSizeKb` is supplied by the host application when the editor is
+initialized. Its initialization value takes precedence when a project is loaded
+and is then persisted in the returned project JSON.
+
 Typical fields:
 
 ```json
 {
   "width": 600,
   "backgroundColor": "#f3f4f6",
-  "contentBackgroundColor": "#ffffff"
+  "contentBackgroundColor": "#ffffff",
+  "maxEmailSizeKb": 1024
 }
 ```
 
@@ -72,5 +78,6 @@ When loading older version-1 projects, the editor normalizes some missing fields
 - footer defaults;
 - nested-column text defaults;
 - structural header / footer position.
+- the default maximum email size when `settings.maxEmailSizeKb` is missing.
 
 Applications should store the project JSON without altering its internal block structure.
