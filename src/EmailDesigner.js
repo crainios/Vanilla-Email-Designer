@@ -121,15 +121,11 @@ export default class EmailDesigner {
                 columns: [
                     {
                         id: this.uid(),
-                        items: [
-                            { id: this.uid(), type: 'text', content: this.t('defaults.leftColumn'), align: 'left', fontSize: 16, color: '#374151' }
-                        ]
+                        items: []
                     },
                     {
                         id: this.uid(),
-                        items: [
-                            { id: this.uid(), type: 'text', content: this.t('defaults.rightColumn'), align: 'left', fontSize: 16, color: '#374151' }
-                        ]
+                        items: []
                     }
                 ],
                 options: {
