@@ -275,6 +275,12 @@ export default class EmailDesigner {
     }
 
     bindShellEvents() {
+        document.addEventListener('click', (event) => {
+            const insertUi = event.target.closest?.('.bted-insert-menu, [data-insert-at]');
+            if (insertUi && this.root.contains(insertUi)) return;
+            this.closeInsertMenus();
+        });
+
         this.root.addEventListener('click', (event) => {
             const dialogClose = event.target.closest('[data-dialog-close]');
             if (dialogClose) {
@@ -1333,7 +1339,17 @@ export default class EmailDesigner {
             ['one-column', this.t('components.oneColumn')],
             ['two-columns', this.t('components.twoColumns')],
             ['footer', this.t('components.footer')]
-        ];
+        ].filter(([type]) => {
+            if (type === 'header') {
+                return !this.state.blocks.some(block => block.type === 'header');
+            }
+
+            if (type === 'footer') {
+                return !this.state.blocks.some(block => block.type === 'footer');
+            }
+
+            return true;
+        });
 
         return `<div class="bted-insert">
             <button type="button" class="bted-insert-plus" data-insert-at="${index}" title="${this.t('toolbar.insertComponent')}">+</button>
