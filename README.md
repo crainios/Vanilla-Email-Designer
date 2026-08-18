@@ -82,7 +82,7 @@ const html = editor.getHtml();
 editor.load(project);
 ```
 
-The **JSON project is the editable source**.  
+The **JSON project is the editable source**.
 The **HTML output is the export intended for email sending**.
 
 Do not use the generated HTML as the primary format for reopening a newsletter in the editor.
@@ -98,6 +98,16 @@ import fr from './src/lang/fr.js';
 
 const editor = new EmailDesigner('#emailDesigner', {
     translations: fr
+});
+```
+
+Spanish:
+
+```javascript
+import fr from './src/lang/es.js';
+
+const editor = new EmailDesigner('#emailDesigner', {
+    translations: es
 });
 ```
 

@@ -1,6 +1,6 @@
 {
   "name": "vanilla-email-designer",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "type": "module",
   "description": "Lightweight visual email designer written in Vanilla JavaScript",
   "license": "AGPL-3.0",
@@ -25,6 +25,7 @@
     ".": "./src/EmailDesigner.js",
     "./style.css": "./src/email-designer.css",
     "./lang/en": "./src/lang/en.js",
-    "./lang/fr": "./src/lang/fr.js"
+    "./lang/fr": "./src/lang/fr.js",
+    "./lang/es": "./src/lang/es.js"
   }
 }

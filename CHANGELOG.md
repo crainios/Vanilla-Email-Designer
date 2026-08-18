@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5
+
+- Adding text background color
+- Spanish added to the languages
+
 ## 0.1.4
 
 - Estimate the UTF-8 HTML and embedded-image MIME/base64 message size

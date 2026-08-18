@@ -1,0 +1,142 @@
+export default {
+    app: {
+        components: 'Componentes',
+        properties: 'Propiedades',
+        selectBlock: 'Seleccione un bloque.',
+        empty: 'Añada su primer componente desde la columna de la izquierda.',
+        close: 'Cerrar'
+    },
+    components: {
+        header: 'Encabezado',
+        heading: 'Título',
+        text: 'Texto',
+        image: 'Imagen',
+        button: 'Botón',
+        divider: 'Separador',
+        spacer: 'Espaciado',
+        oneColumn: '1 columna',
+        twoColumns: '2 columnas',
+        footer: 'Pie de página'
+    },
+    toolbar: {
+        undo: 'Deshacer',
+        redo: 'Rehacer',
+        desktop: 'Escritorio',
+        mobile: 'Móvil',
+        bold: 'Negrita',
+        italic: 'Cursiva',
+        underline: 'Subrayado',
+        fontSize: 'Tamaño',
+        textColor: 'Color del texto',
+        backgroundColor: 'Color de fondo',
+        alignLeft: 'Alinear a la izquierda',
+        alignCenter: 'Centrar',
+        alignRight: 'Alinear a la derecha',
+        justify: 'Justificar',
+        link: 'Enlace',
+        unlink: 'Eliminar enlace',
+        removeFormat: 'Eliminar formato',
+        insertComponent: 'Insertar un componente',
+        moveUp: 'Subir',
+        moveDown: 'Bajar',
+        duplicate: 'Duplicar',
+        delete: 'Eliminar'
+    },
+    emailSize: {
+        estimated: 'Tamaño estimado',
+        limit: 'Límite',
+        kilobytes: 'KB',
+        megabytes: 'MB',
+        normal: 'El tamaño estimado del mensaje está por debajo del umbral de advertencia.',
+        near: 'El tamaño estimado del mensaje está cerca del límite configurado.',
+        exceeded: 'El tamaño estimado del mensaje supera el límite configurado.'
+    },
+    defaults: {
+        heading: 'Su título',
+        text: '<p>Su texto aquí…</p>',
+        column: '<p>Contenido de la columna…</p>',
+        leftColumn: '<p>Columna izquierda…</p>',
+        rightColumn: '<p>Columna derecha…</p>',
+        newText: '<p>Nuevo texto…</p>',
+        headerAlt: 'Encabezado',
+        footerText: 'Está recibiendo este boletín.',
+        unsubscribe: 'Darse de baja',
+        online: 'Ver versión en línea',
+        button: 'Más información'
+    },
+    properties: {
+        text: 'Texto',
+        size: 'Tamaño',
+        color: 'Color',
+        padding: 'Margen interior',
+        imageUrl: 'URL de la imagen',
+        altText: 'Texto alternativo',
+        link: 'Enlace',
+        widthPercent: 'Anchura %',
+        background: 'Fondo',
+        thickness: 'Grosor',
+        height: 'Altura',
+        gap: 'Espacio entre columnas',
+        leftWidth: 'Anchura izquierda %',
+        rightWidth: 'Anchura derecha %',
+        alignment: 'Alineación',
+        footerAlignment: 'Alineación del pie de página',
+        socialAlignment: 'Alineación de los iconos',
+        iconSize: 'Tamaño de los iconos',
+        spacing: 'Espaciado',
+        border: 'Borde',
+        borderWidth: 'Grosor',
+        borderColor: 'Color',
+        unsubscribeLabel: 'Texto de baja',
+        onlineLabel: 'Texto de versión en línea',
+        onlineVersion: 'Versión en línea',
+        showLink: 'Mostrar enlace',
+        textColor: 'Color del texto',
+        linkColor: 'Color de los enlaces',
+        socialSites: 'Redes sociales / sitios web',
+        type: 'Tipo',
+        url: 'URL',
+        linkNumber: 'Enlace {number}',
+        chooseMedia: 'Elegir en la biblioteca multimedia'
+    },
+    hints: {
+        headingInline: 'También puede modificar este título directamente en el boletín.',
+        textInline: 'Haga clic en el texto del boletín para modificarlo directamente.',
+        oneColumn: 'Haga clic directamente en la columna para modificar su contenido.',
+        twoColumns: 'Las dos columnas se pueden editar directamente en el boletín.',
+        headerMedia: 'La imagen del encabezado se selecciona desde la biblioteca multimedia de su aplicación.',
+        footerVariables: 'El enlace de baja se exporta como {{unsubscribe_url}}. La versión en línea utiliza {{online_url}}.'
+    },
+    column: {
+        add: 'Añadir:',
+        text: 'Texto',
+        image: 'Imagen',
+        button: 'Botón'
+    },
+    footer: {
+        addLink: '+ Añadir un enlace'
+    },
+    social: {
+        facebook: 'Facebook',
+        instagram: 'Instagram',
+        linkedin: 'LinkedIn',
+        x: 'X',
+        youtube: 'YouTube',
+        tiktok: 'TikTok',
+        website: 'Sitio web',
+        link: 'Enlace'
+    },
+    dialogs: {
+        json: 'JSON',
+        html: 'HTML del correo',
+        linkPrompt: 'Dirección del enlace:'
+    },
+    messages: {
+        mediaNotConnected: 'No hay ninguna biblioteca multimedia conectada.',
+        imageSelectionFailed: 'EmailDesigner: no se pudo seleccionar la imagen',
+        oneFooter: 'Solo se permite un pie de página',
+        oneHeader: 'Solo se permite un encabezado',
+        invalidProject: 'Formato de proyecto no válido',
+        invalidImage: 'El archivo seleccionado no es una imagen.'
+    }
+};
