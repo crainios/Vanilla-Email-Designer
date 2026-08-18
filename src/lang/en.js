@@ -28,6 +28,7 @@ export default {
         underline: 'Underline',
         fontSize: 'Size',
         textColor: 'Text color',
+        backgroundColor: 'Background color',
         alignLeft: 'Align left',
         alignCenter: 'Center',
         alignRight: 'Align right',
@@ -40,6 +41,15 @@ export default {
         moveDown: 'Move down',
         duplicate: 'Duplicate',
         delete: 'Delete'
+    },
+    emailSize: {
+        estimated: 'Estimated size',
+        limit: 'Limit',
+        kilobytes: 'KB',
+        megabytes: 'MB',
+        normal: 'The estimated email size is below the warning threshold.',
+        near: 'The estimated email size is close to the configured limit.',
+        exceeded: 'The estimated email size exceeds the configured limit.'
     },
     defaults: {
         heading: 'Your heading',

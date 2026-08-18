@@ -9,6 +9,7 @@ export default class EmailDesigner {
             width: 600,
             backgroundColor: '#f3f4f6',
             contentBackgroundColor: '#ffffff',
+            maxEmailSizeKb: 1024,
             onImageSelect: null,
             socialIconBaseUrl: './assets/social/',
             translations: null,
@@ -25,7 +26,8 @@ export default class EmailDesigner {
             settings: {
                 width: this.options.width,
                 backgroundColor: this.options.backgroundColor,
-                contentBackgroundColor: this.options.contentBackgroundColor
+                contentBackgroundColor: this.options.contentBackgroundColor,
+                maxEmailSizeKb: Math.max(1, Number(this.options.maxEmailSizeKb) || 1024)
             },
             blocks: []
         };
@@ -204,6 +206,9 @@ export default class EmailDesigner {
                             <button type="button" data-preview="desktop" class="is-active">${this.t("toolbar.desktop")}</button>
                             <button type="button" data-preview="mobile">${this.t("toolbar.mobile")}</button>
                         </div>
+                        <div class="bted-email-size is-normal" data-email-size>
+                            <span data-email-size-label></span>
+                        </div>
                         <div class="bted-toolbar-group">
                             <button type="button" data-action="save-json">JSON</button>
                             <button type="button" data-action="export-html">HTML</button>
@@ -229,6 +234,10 @@ export default class EmailDesigner {
                             <label class="bted-text-color" title="${this.t("toolbar.textColor")}">
                                 <span>A</span>
                                 <input type="color" data-text-color value="#374151" aria-label="${this.t("toolbar.textColor")}">
+                            </label>
+                            <label class="bted-text-color bted-background-color" title="${this.t("toolbar.backgroundColor")}">
+                                <span style="background:#fff3a3;color:#111827;padding:0 2px;border-radius:2px;">A</span>
+                                <input type="color" data-text-background-color value="#fff3a3" aria-label="${this.t("toolbar.backgroundColor")}">
                             </label>
                             <span class="bted-toolbar-separator"></span>
                             <button type="button" class="bted-align-icon bted-align-left" data-align="left" title="${this.t("toolbar.alignLeft")}" aria-label="${this.t("toolbar.alignLeft")}"><span></span><span></span><span></span><span></span></button>
@@ -460,6 +469,11 @@ export default class EmailDesigner {
                 return;
             }
 
+            if (event.target.matches('[data-text-background-color]')) {
+                this.applyTextBackgroundColor(event.target.value);
+                return;
+            }
+
             if (event.target.matches('[data-prop-checkbox]') && this.selectedId) {
                 this.updateSelectedProperty(
                     event.target.dataset.propCheckbox,
@@ -523,6 +537,7 @@ export default class EmailDesigner {
                 this.selectedId = block.id;
                 this.pushHistoryDebounced();
                 this.renderProperties();
+                this.updateEmailSizeIndicator();
                 return;
             }
 
@@ -667,12 +682,18 @@ export default class EmailDesigner {
 
                 const src = typeof result === 'string' ? result : result.src;
                 const alt = typeof result === 'object' && result.alt ? result.alt : block.alt;
+                const size = typeof result === 'object' && Number.isFinite(Number(result.size))
+                    ? Math.max(0, Math.round(Number(result.size)))
+                    : null;
+                const embedded = typeof result === 'object' && result.embedded === true;
 
                 if (!src) return;
 
                 this.commit(() => {
                     block.src = src;
                     block.alt = alt;
+                    block.size = size;
+                    block.embedded = embedded;
                 });
 
                 this.render();
@@ -1094,6 +1115,49 @@ export default class EmailDesigner {
         this.updateInlineToolbar();
     }
 
+    applyTextBackgroundColor(color) {
+        const editable = this.getActiveEditable();
+        const selection = window.getSelection();
+
+        if (!editable || !selection || !selection.rangeCount || selection.isCollapsed) {
+            return;
+        }
+
+        editable.focus();
+
+        const applied = document.execCommand('hiliteColor', false, color);
+
+        if (!applied) {
+            document.execCommand('backColor', false, color);
+        }
+
+        const blockElement = editable.closest('[data-block-id]');
+        if (!blockElement) return;
+
+        const block = this.state.blocks.find(b => b.id === blockElement.dataset.blockId);
+        if (!block) return;
+
+        if (block.type === 'heading') {
+            block.content = editable.textContent;
+        } else if (block.type === 'text') {
+            block.content = editable.innerHTML;
+        } else if (editable.dataset.inlineEdit === 'column-item-text') {
+            const column = block.columns?.find(col => col.id === editable.dataset.columnId);
+            const item = column?.items?.find(item => item.id === editable.dataset.itemId);
+
+            if (item) {
+                item.content = editable.innerHTML;
+            }
+        }
+
+        this.selectedId = block.id;
+        this.renderProperties();
+        this.pushHistory();
+        this.future = [];
+        this.updateEmailSizeIndicator();
+        this.updateInlineToolbar();
+    }
+
     applyFontSize(size) {
         const editable = this.getActiveEditable();
         const selection = window.getSelection();
@@ -1451,6 +1515,11 @@ export default class EmailDesigner {
         for (let i = 0; i < parts.length - 1; i++) cursor = cursor[parts[i]];
         cursor[parts.at(-1)] = normalized;
 
+        if (path === 'src') {
+            target.size = null;
+            target.embedded = false;
+        }
+
         if (block.type === 'two-columns' && path === 'options.leftWidth') {
             block.options.rightWidth = 100 - normalized;
         }
@@ -1509,6 +1578,7 @@ export default class EmailDesigner {
         this.renderEmail();
         this.renderProperties();
         this.renderPaletteState();
+        this.updateEmailSizeIndicator();
     }
 
     renderPaletteState() {
@@ -1549,6 +1619,8 @@ export default class EmailDesigner {
             this.commit(() => {
                 block.src = dataUrl;
                 block.fileName = file.name;
+                block.size = file.size;
+                block.embedded = true;
             });
 
             this.render();
@@ -1586,6 +1658,7 @@ export default class EmailDesigner {
                 ${['footer'].includes(block.type) ? '' : this.insertControl(index + 1)}
             `;
         }).join('');
+        this.updateEmailSizeIndicator();
     }
 
     ensureBlockBorderOptions(block) {
@@ -1964,11 +2037,107 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
         return structuredClone(this.state);
     }
 
+    getEmailSizeEstimate() {
+        const htmlBytes = new TextEncoder().encode(this.getHtml()).length;
+        const images = [];
+
+        this.state.blocks.forEach(block => {
+            if (['image', 'header'].includes(block.type)) images.push(block);
+            if (['one-column', 'two-columns'].includes(block.type)) {
+                (block.columns || []).forEach(column => {
+                    (column.items || []).forEach(item => {
+                        if (item.type === 'image') images.push(item);
+                    });
+                });
+            }
+        });
+
+        let embeddedBytes = 0;
+        let embeddedCount = 0;
+
+        images.forEach(image => {
+            const rawBytes = Math.max(0, Math.round(Number(image.size) || 0));
+            if (image.embedded !== true || rawBytes === 0) return;
+
+            const base64Bytes = 4 * Math.ceil(rawBytes / 3);
+            const lineBreakBytes = 2 * Math.ceil(base64Bytes / 76);
+            const mimeHeadersAndBoundary = 320;
+
+            embeddedBytes += base64Bytes + lineBreakBytes + mimeHeadersAndBoundary;
+            embeddedCount += 1;
+        });
+
+        const mimeEnvelopeBytes = embeddedCount ? 512 : 0;
+        const totalBytes = htmlBytes + embeddedBytes + mimeEnvelopeBytes;
+
+        return {
+            htmlBytes,
+            embeddedBytes,
+            mimeEnvelopeBytes,
+            embeddedCount,
+            totalBytes
+        };
+    }
+
+    updateEmailSizeIndicator() {
+        const container = this.root.querySelector('[data-email-size]');
+        if (!container) return;
+
+        const label = container.querySelector('[data-email-size-label]');
+        const limitKb = Math.max(1, Number(this.state.settings.maxEmailSizeKb) || 1024);
+        const estimate = this.getEmailSizeEstimate();
+        const ratio = estimate.totalBytes / (limitKb * 1024);
+        const state = ratio > 1 ? 'exceeded' : ratio >= 0.8 ? 'near' : 'normal';
+        const estimatedLabel = this.translationOr(
+            'emailSize.estimated',
+            'Estimated size',
+            'Poids estimé'
+        );
+
+        label.textContent = `${estimatedLabel}: ${this.formatSize(estimate.totalBytes)} / ${this.formatSize(limitKb * 1024)}`;
+        container.classList.remove('is-normal', 'is-near', 'is-exceeded');
+        container.classList.add(`is-${state}`);
+        container.title = this.translationOr(
+            `emailSize.${state}`,
+            'Estimated email size',
+            'Poids estimé du message'
+        );
+    }
+
+    formatSize(bytes) {
+        const kb = Math.max(0, Number(bytes) || 0) / 1024;
+
+        if (kb >= 1024) {
+            return `${(kb / 1024).toFixed(kb >= 10240 ? 0 : 1)} ${this.translationOr('emailSize.megabytes', 'MB', 'Mo')}`;
+        }
+
+        return `${Math.ceil(kb)} ${this.translationOr('emailSize.kilobytes', 'KB', 'Ko')}`;
+    }
+
+    translationOr(key, fallback, frenchFallback = fallback) {
+        const translated = this.t(key);
+
+        if (translated !== key) return translated;
+
+        return this.t('toolbar.desktop') === 'Ordinateur'
+            ? frenchFallback
+            : fallback;
+    }
+
     load(data) {
         if (!data || data.version !== 1 || !Array.isArray(data.blocks)) {
             throw new Error(this.t('messages.invalidProject'));
         }
         this.state = structuredClone(data);
+
+        if (!this.state.settings || typeof this.state.settings !== 'object') {
+            this.state.settings = {};
+        }
+
+        this.state.settings.maxEmailSizeKb = Math.max(
+            1,
+            Number(this.options.maxEmailSizeKb) || 1024
+        );
 
         this.state.blocks.forEach(block => {
             if (block.type === 'footer') {
@@ -2000,8 +2169,22 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
                         if (!item.fontSize) item.fontSize = 16;
                         if (!item.color) item.color = '#374151';
                     }
+                    if (item.type === 'image') {
+                        if (typeof item.embedded !== 'boolean') item.embedded = false;
+                        if (!Number.isFinite(Number(item.size)) || Number(item.size) < 0) {
+                            item.size = null;
+                        }
+                    }
                 });
             });
+        });
+
+        this.state.blocks.forEach(block => {
+            if (!['image', 'header'].includes(block.type)) return;
+            if (typeof block.embedded !== 'boolean') block.embedded = false;
+            if (!Number.isFinite(Number(block.size)) || Number(block.size) < 0) {
+                block.size = null;
+            }
         });
 
         this.state.blocks.forEach(block => {
