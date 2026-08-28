@@ -2066,10 +2066,7 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
 
         let embeddedBytes = 0;
         let embeddedCount = 0;
-<<<<<<< HEAD
 
-=======
->>>>>>> e967efb0aeb7cd03b3318acb89a743245fed5409
         images.forEach(image => {
             const rawBytes = Math.max(0, Math.round(Number(image.size) || 0));
             if (image.embedded !== true || rawBytes === 0) return;
@@ -2077,10 +2074,7 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
             const base64Bytes = 4 * Math.ceil(rawBytes / 3);
             const lineBreakBytes = 2 * Math.ceil(base64Bytes / 76);
             const mimeHeadersAndBoundary = 320;
-<<<<<<< HEAD
 
-=======
->>>>>>> e967efb0aeb7cd03b3318acb89a743245fed5409
             embeddedBytes += base64Bytes + lineBreakBytes + mimeHeadersAndBoundary;
             embeddedCount += 1;
         });
@@ -2088,7 +2082,6 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
         const mimeEnvelopeBytes = embeddedCount ? 512 : 0;
         const totalBytes = htmlBytes + embeddedBytes + mimeEnvelopeBytes;
 
-<<<<<<< HEAD
         return {
             htmlBytes,
             embeddedBytes,
@@ -2096,9 +2089,6 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
             embeddedCount,
             totalBytes
         };
-=======
-        return { htmlBytes, embeddedBytes, mimeEnvelopeBytes, embeddedCount, totalBytes };
->>>>>>> e967efb0aeb7cd03b3318acb89a743245fed5409
     }
 
     updateEmailSizeIndicator() {
@@ -2110,57 +2100,40 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
         const estimate = this.getEmailSizeEstimate();
         const ratio = estimate.totalBytes / (limitKb * 1024);
         const state = ratio > 1 ? 'exceeded' : ratio >= 0.8 ? 'near' : 'normal';
-<<<<<<< HEAD
         const estimatedLabel = this.translationOr(
             'emailSize.estimated',
             'Estimated size',
             'Poids estimé'
         );
-=======
-        const estimatedLabel = this.translationOr('emailSize.estimated', 'Estimated size', 'Poids estimé');
->>>>>>> e967efb0aeb7cd03b3318acb89a743245fed5409
 
         label.textContent = `${estimatedLabel}: ${this.formatSize(estimate.totalBytes)} / ${this.formatSize(limitKb * 1024)}`;
         container.classList.remove('is-normal', 'is-near', 'is-exceeded');
         container.classList.add(`is-${state}`);
-<<<<<<< HEAD
         container.title = this.translationOr(
             `emailSize.${state}`,
             'Estimated email size',
             'Poids estimé du message'
         );
-=======
-        container.title = this.translationOr(`emailSize.${state}`, 'Estimated email size', 'Poids estimé du message');
->>>>>>> e967efb0aeb7cd03b3318acb89a743245fed5409
     }
 
     formatSize(bytes) {
         const kb = Math.max(0, Number(bytes) || 0) / 1024;
-<<<<<<< HEAD
 
         if (kb >= 1024) {
             return `${(kb / 1024).toFixed(kb >= 10240 ? 0 : 1)} ${this.translationOr('emailSize.megabytes', 'MB', 'Mo')}`;
         }
 
-=======
-        if (kb >= 1024) return `${(kb / 1024).toFixed(kb >= 10240 ? 0 : 1)} ${this.translationOr('emailSize.megabytes', 'MB', 'Mo')}`;
->>>>>>> e967efb0aeb7cd03b3318acb89a743245fed5409
         return `${Math.ceil(kb)} ${this.translationOr('emailSize.kilobytes', 'KB', 'Ko')}`;
     }
 
     translationOr(key, fallback, frenchFallback = fallback) {
         const translated = this.t(key);
-<<<<<<< HEAD
 
         if (translated !== key) return translated;
 
         return this.t('toolbar.desktop') === 'Ordinateur'
             ? frenchFallback
             : fallback;
-=======
-        if (translated !== key) return translated;
-        return this.t('toolbar.desktop') === 'Ordinateur' ? frenchFallback : fallback;
->>>>>>> e967efb0aeb7cd03b3318acb89a743245fed5409
     }
 
     load(data) {
@@ -2168,8 +2141,6 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
             throw new Error(this.t('messages.invalidProject'));
         }
         this.state = structuredClone(data);
-        if (!this.state.settings || typeof this.state.settings !== 'object') this.state.settings = {};
-        this.state.settings.maxEmailSizeKb = Math.max(1, Number(this.options.maxEmailSizeKb) || 1024);
 
         if (!this.state.settings || typeof this.state.settings !== 'object') {
             this.state.settings = {};
@@ -2212,13 +2183,9 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
                     }
                     if (item.type === 'image') {
                         if (typeof item.embedded !== 'boolean') item.embedded = false;
-<<<<<<< HEAD
                         if (!Number.isFinite(Number(item.size)) || Number(item.size) < 0) {
                             item.size = null;
                         }
-=======
-                        if (!Number.isFinite(Number(item.size)) || Number(item.size) < 0) item.size = null;
->>>>>>> e967efb0aeb7cd03b3318acb89a743245fed5409
                     }
                 });
             });
@@ -2227,13 +2194,9 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
         this.state.blocks.forEach(block => {
             if (!['image', 'header'].includes(block.type)) return;
             if (typeof block.embedded !== 'boolean') block.embedded = false;
-<<<<<<< HEAD
             if (!Number.isFinite(Number(block.size)) || Number(block.size) < 0) {
                 block.size = null;
             }
-=======
-            if (!Number.isFinite(Number(block.size)) || Number(block.size) < 0) block.size = null;
->>>>>>> e967efb0aeb7cd03b3318acb89a743245fed5409
         });
 
         this.state.blocks.forEach(block => {

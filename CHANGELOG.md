@@ -2,6 +2,8 @@
 
 ## 0.1.5
 
+- Restore valid JavaScript by resolving nine accidentally committed merge conflicts
+- Remove duplicate settings initialization without changing JSON v1 compatibility
 - Adding text background color
 - Spanish added to the languages
 
