@@ -105,7 +105,8 @@ export default {
         oneColumn: 'Haga clic directamente en la columna para modificar su contenido.',
         twoColumns: 'Las dos columnas se pueden editar directamente en el boletín.',
         headerMedia: 'La imagen del encabezado se selecciona desde la biblioteca multimedia de su aplicación.',
-        footerVariables: 'El enlace de baja se exporta como {{unsubscribe_url}}. La versión en línea utiliza {{online_url}}.'
+        footerVariables: 'El enlace de baja se exporta como {{unsubscribe_url}}. La versión en línea utiliza {{online_url}}.',
+        requiredFooter: 'Este pie de página es obligatorio. Sus enlaces de baja y de versión en línea no se pueden eliminar.'
     },
     column: {
         add: 'Añadir:',
@@ -137,6 +138,8 @@ export default {
         oneFooter: 'Solo se permite un pie de página',
         oneHeader: 'Solo se permite un encabezado',
         invalidProject: 'Formato de proyecto no válido',
-        invalidImage: 'El archivo seleccionado no es una imagen.'
+        invalidImage: 'El archivo seleccionado no es una imagen.',
+        emptyImportedHtml: 'El código HTML importado está vacío.',
+        invalidImportSelector: 'El selector de importación HTML no es válido.'
     }
 };

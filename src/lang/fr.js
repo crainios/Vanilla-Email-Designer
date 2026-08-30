@@ -105,7 +105,8 @@ export default {
         oneColumn: 'Cliquez directement dans la colonne pour modifier son contenu.',
         twoColumns: 'Les deux colonnes sont éditables directement dans la newsletter.',
         headerMedia: 'L’image de l’en-tête est choisie via la médiathèque de votre application.',
-        footerVariables: 'Le lien de désabonnement est exporté avec {{unsubscribe_url}}. La version en ligne utilise {{online_url}}.'
+        footerVariables: 'Le lien de désabonnement est exporté avec {{unsubscribe_url}}. La version en ligne utilise {{online_url}}.',
+        requiredFooter: 'Ce bas de page est obligatoire. Ses liens de désinscription et de lecture en ligne ne peuvent pas être supprimés.'
     },
     column: {
         add: 'Ajouter :',
@@ -137,6 +138,8 @@ export default {
         oneFooter: 'Un seul bas de page est autorisé',
         oneHeader: 'Un seul en-tête est autorisé',
         invalidProject: 'Format de projet invalide',
-        invalidImage: 'Le fichier sélectionné n’est pas une image.'
+        invalidImage: 'Le fichier sélectionné n’est pas une image.',
+        emptyImportedHtml: 'Le code HTML importé est vide.',
+        invalidImportSelector: 'Le sélecteur d’import HTML est invalide.'
     }
 };

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.6
+
+- Add `importHtml()` for migrating legacy HTML newsletters to editable JSON v1 projects
+- Decode escaped legacy markup and extract the email content container
+- Migrate entity-encoded and backslash-escaped HTML automatically during `load()`
+- Remove unsafe active content and attributes before inserting imported HTML in the editor
+- Document the one-time HTML-to-JSON migration workflow
+- Add the `requiredFooter` initialization option with automatic migration and deletion protection
+- Keep the empty-editor insertion guidance visible when only structural blocks are present
+
 ## 0.1.5
 
 - Restore valid JavaScript by resolving nine accidentally committed merge conflicts

@@ -133,6 +133,11 @@ Characteristics:
 - online-version link is optional;
 - social / website links can be added, reordered and removed.
 
+With `requiredFooter: true`, the footer is created automatically when missing,
+cannot be deleted, and always exports both the unsubscribe and online-version
+links. Its labels and presentation remain editable, but required link labels
+cannot be left empty.
+
 Email placeholders:
 
 ```text

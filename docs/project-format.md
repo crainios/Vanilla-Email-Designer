@@ -79,5 +79,6 @@ When loading older version-1 projects, the editor normalizes some missing fields
 - nested-column text defaults;
 - structural header / footer position.
 - the default maximum email size when `settings.maxEmailSizeKb` is missing.
+- a required footer when the initialization option `requiredFooter` is enabled.
 
 Applications should store the project JSON without altering its internal block structure.

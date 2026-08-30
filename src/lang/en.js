@@ -105,7 +105,8 @@ export default {
         oneColumn: 'Click directly in the column to edit its content.',
         twoColumns: 'Both columns can be edited directly in the newsletter.',
         headerMedia: 'The header image is selected through your application media library.',
-        footerVariables: 'The unsubscribe link is exported as {{unsubscribe_url}}. The online version uses {{online_url}}.'
+        footerVariables: 'The unsubscribe link is exported as {{unsubscribe_url}}. The online version uses {{online_url}}.',
+        requiredFooter: 'This footer is required. Its unsubscribe and online-version links cannot be removed.'
     },
     column: {
         add: 'Add:',
@@ -137,6 +138,8 @@ export default {
         oneFooter: 'Only one footer is allowed',
         oneHeader: 'Only one header is allowed',
         invalidProject: 'Invalid project format',
-        invalidImage: 'The selected file is not an image.'
+        invalidImage: 'The selected file is not an image.',
+        emptyImportedHtml: 'The imported HTML is empty.',
+        invalidImportSelector: 'The HTML import selector is invalid.'
     }
 };

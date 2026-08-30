@@ -10,6 +10,7 @@ export default class EmailDesigner {
             backgroundColor: '#f3f4f6',
             contentBackgroundColor: '#ffffff',
             maxEmailSizeKb: 1024,
+            requiredFooter: false,
             onImageSelect: null,
             socialIconBaseUrl: './assets/social/',
             translations: null,
@@ -27,10 +28,15 @@ export default class EmailDesigner {
                 width: this.options.width,
                 backgroundColor: this.options.backgroundColor,
                 contentBackgroundColor: this.options.contentBackgroundColor,
-                maxEmailSizeKb: Math.max(1, Number(this.options.maxEmailSizeKb) || 1024)
+                maxEmailSizeKb: Math.max(1, Number(this.options.maxEmailSizeKb) || 1024),
+                requiredFooter: Boolean(this.options.requiredFooter)
             },
             blocks: []
         };
+
+        if (this.options.requiredFooter) {
+            this.state.blocks.push(this.createBlock('footer'));
+        }
 
         this.selectedId = null;
         this.selectedColumnId = null;
@@ -1441,6 +1447,9 @@ export default class EmailDesigner {
     }
 
     deleteBlock(id) {
+        const block = this.state.blocks.find(item => item.id === id);
+        if (block?.type === 'footer' && this.options.requiredFooter) return;
+
         this.commit(() => {
             this.state.blocks = this.state.blocks.filter(b => b.id !== id);
         });
@@ -1511,6 +1520,19 @@ export default class EmailDesigner {
     updateSelectedProperty(path, value, inputType) {
         const block = this.state.blocks.find(b => b.id === this.selectedId);
         if (!block) return;
+
+        if (
+            block.type === 'footer'
+            && this.options.requiredFooter
+            && path === 'onlineEnabled'
+        ) return;
+
+        if (
+            block.type === 'footer'
+            && this.options.requiredFooter
+            && ['unsubscribeLabel', 'onlineLabel'].includes(path)
+            && !String(value).trim()
+        ) return;
 
         const selectedColumnItem = this.getSelectedColumnItem();
         const target = selectedColumnItem?.item || block;
@@ -1649,9 +1671,14 @@ export default class EmailDesigner {
             return;
         }
 
-        email.innerHTML = (this.state.blocks[0]?.type === 'header' ? '' : this.insertControl(0)) + this.state.blocks.map((block, index) => {
+        const hasContentBlock = this.state.blocks.some(block => !['header', 'footer'].includes(block.type));
+        const hasFooter = this.state.blocks.some(block => block.type === 'footer');
+        const emptyMessage = `<div class="bted-empty">${this.t('app.empty')}</div>`;
+
+        let emailContent = (this.state.blocks[0]?.type === 'header' ? '' : this.insertControl(0)) + this.state.blocks.map((block, index) => {
             const selected = block.id === this.selectedId ? ' is-selected' : '';
             return `
+                ${!hasContentBlock && block.type === 'footer' ? emptyMessage : ''}
                 <section class="bted-block${selected}${block.type === 'footer' ? ' bted-footer-block' : ''}${block.type === 'header' ? ' bted-header-block' : ''}"
                          draggable="${['footer','header'].includes(block.type) ? 'false' : 'true'}"
                          data-block-id="${block.id}">
@@ -1661,7 +1688,9 @@ export default class EmailDesigner {
                             <button type="button" data-block-action="down" title="${this.t("toolbar.moveDown")}" ${(index === this.state.blocks.length - 1 || this.state.blocks[index + 1]?.type === 'footer') ? 'disabled' : ''}>↓</button>
                             <button type="button" data-block-action="duplicate" title="${this.t("toolbar.duplicate")}">⧉</button>
                         `}
-                        <button type="button" data-block-action="delete" title="${this.t("toolbar.delete")}">×</button>
+                        ${block.type === 'footer' && this.options.requiredFooter ? '' : `
+                            <button type="button" data-block-action="delete" title="${this.t("toolbar.delete")}">×</button>
+                        `}
                     </div>
                     <div class="bted-block-frame" style="${this.blockBorderStyle(block)}">
                         ${this.renderEditorBlock(block)}
@@ -1670,6 +1699,10 @@ export default class EmailDesigner {
                 ${['footer'].includes(block.type) ? '' : this.insertControl(index + 1)}
             `;
         }).join('');
+
+        if (!hasContentBlock && !hasFooter) emailContent += emptyMessage;
+
+        email.innerHTML = emailContent;
         this.updateEmailSizeIndicator();
     }
 
@@ -1957,14 +1990,18 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
             text(this.t('properties.text'), 'text', block.text);
             text(this.t('properties.unsubscribeLabel'), 'unsubscribeLabel', block.unsubscribeLabel);
 
-            fields.push(this.field(this.t('properties.onlineVersion'), `
-                <label class="bted-switch-row">
-                    <input type="checkbox"
-                           data-prop-checkbox="onlineEnabled"
-                           ${block.onlineEnabled ? 'checked' : ''}>
-                    <span>${this.t('properties.showLink')}</span>
-                </label>
-            `));
+            if (this.options.requiredFooter) {
+                fields.push(`<div class="bted-inline-hint">${this.t('hints.requiredFooter')}</div>`);
+            } else {
+                fields.push(this.field(this.t('properties.onlineVersion'), `
+                    <label class="bted-switch-row">
+                        <input type="checkbox"
+                               data-prop-checkbox="onlineEnabled"
+                               ${block.onlineEnabled ? 'checked' : ''}>
+                        <span>${this.t('properties.showLink')}</span>
+                    </label>
+                `));
+            }
 
             if (block.onlineEnabled) {
                 text(this.t('properties.onlineLabel'), 'onlineLabel', block.onlineLabel);
@@ -2047,6 +2084,150 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
 
     getData() {
         return structuredClone(this.state);
+    }
+
+    /**
+     * Imports a legacy HTML newsletter as one editable rich-text block.
+     * This deliberately does not try to recreate native designer blocks: the
+     * original layout is preserved while future saves use the JSON v1 format.
+     */
+    importHtml(value, options = {}) {
+        const content = this.prepareImportedHtml(value, options);
+
+        if (!content) {
+            throw new Error(this.t('messages.emptyImportedHtml'));
+        }
+
+        const block = this.createBlock('text');
+        block.content = content;
+
+        const allowedAlignments = ['left', 'center', 'right', 'justify'];
+        if (allowedAlignments.includes(options.align)) {
+            block.options.align = options.align;
+        }
+
+        ['fontSize', 'padding'].forEach(key => {
+            const number = Number(options[key]);
+            if (Number.isFinite(number) && number >= 0) block.options[key] = number;
+        });
+
+        if (typeof options.color === 'string' && options.color.trim()) {
+            block.options.color = options.color.trim();
+        }
+
+        const settings = structuredClone(this.state.settings);
+        if (options.settings && typeof options.settings === 'object') {
+            Object.assign(settings, options.settings);
+        }
+
+        // The limit is an integration setting, not data controlled by imported HTML.
+        settings.maxEmailSizeKb = Math.max(
+            1,
+            Number(this.options.maxEmailSizeKb) || 1024
+        );
+
+        this.load({
+            version: 1,
+            settings,
+            blocks: [block]
+        });
+
+        return this.getData();
+    }
+
+    prepareImportedHtml(value, options = {}) {
+        let html = String(value ?? '').trim();
+        if (!html) return '';
+
+        // Legacy PHP/SQL exports may prefix every HTML tag with a backslash
+        // (for example \<p> or \</p>). These slashes are storage escaping,
+        // not newsletter content.
+        if (this.looksLikeBackslashEscapedHtml(html)) {
+            html = html.replace(/\\+(?=<\/?[a-z]|<!doctype)/gi, '');
+        }
+
+        // Some old applications stored the complete newsletter HTML escaped,
+        // sometimes more than once. Decode only when the value resembles tags.
+        for (let pass = 0; pass < 2 && this.looksLikeEncodedHtml(html); pass += 1) {
+            const decoder = document.createElement('textarea');
+            decoder.innerHTML = html;
+            const decoded = decoder.value.trim();
+            if (!decoded || decoded === html) break;
+            html = decoded;
+        }
+
+        const parsed = new DOMParser().parseFromString(html, 'text/html');
+
+        parsed.querySelectorAll(
+            'script,style,link,meta,title,iframe,object,embed,base,form,input,textarea,select,option'
+        ).forEach(node => node.remove());
+
+        const comments = parsed.createTreeWalker(parsed, 128);
+        const commentsToRemove = [];
+        while (comments.nextNode()) commentsToRemove.push(comments.currentNode);
+        commentsToRemove.forEach(comment => comment.remove());
+
+        parsed.querySelectorAll('*').forEach(element => {
+            [...element.attributes].forEach(attribute => {
+                const name = attribute.name.toLowerCase();
+                const attributeValue = attribute.value.trim();
+                const normalizedUrl = attributeValue.replace(/[\u0000-\u0020]+/g, '');
+
+                if (name.startsWith('on') || name === 'srcdoc') {
+                    element.removeAttribute(attribute.name);
+                    return;
+                }
+
+                if (
+                    ['href', 'src', 'xlink:href', 'action', 'formaction'].includes(name)
+                    && /^(?:javascript:|vbscript:|data:(?:text\/html|application\/xhtml\+xml))/i.test(normalizedUrl)
+                ) {
+                    element.removeAttribute(attribute.name);
+                    return;
+                }
+
+                if (
+                    name === 'style'
+                    && /(?:expression\s*\(|url\s*\(\s*['"]?\s*javascript:)/i.test(attributeValue)
+                ) {
+                    element.removeAttribute(attribute.name);
+                }
+            });
+        });
+
+        let container = null;
+        if (typeof options.contentSelector === 'string' && options.contentSelector.trim()) {
+            try {
+                container = parsed.querySelector(options.contentSelector.trim());
+            } catch {
+                throw new Error(this.t('messages.invalidImportSelector'));
+            }
+        }
+
+        container ||= parsed.querySelector('.email-container');
+        container ||= parsed.body;
+
+        return (container === parsed.body ? container.innerHTML : container.outerHTML).trim();
+    }
+
+    looksLikeEncodedHtml(value) {
+        return /&(?:amp;)*lt;(?:!doctype|\/?[a-z][^;]*?)&(?:amp;)*gt;/i.test(value);
+    }
+
+    looksLikeBackslashEscapedHtml(value) {
+        return /\\+<(?:!doctype|\/?[a-z][^>]*>)/i.test(value);
+    }
+
+    migrateLegacyBlockContent(block) {
+        if (!block || !['text', 'heading'].includes(block.type)) return;
+        if (typeof block.content !== 'string') return;
+
+        if (
+            this.looksLikeEncodedHtml(block.content)
+            || this.looksLikeBackslashEscapedHtml(block.content)
+        ) {
+            block.content = this.prepareImportedHtml(block.content);
+        }
     }
 
     getEmailSizeEstimate() {
@@ -2150,11 +2331,23 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
             1,
             Number(this.options.maxEmailSizeKb) || 1024
         );
+        this.state.settings.requiredFooter = Boolean(this.options.requiredFooter);
+
+        if (
+            this.options.requiredFooter
+            && !this.state.blocks.some(block => block.type === 'footer')
+        ) {
+            this.state.blocks.push(this.createBlock('footer'));
+        }
 
         this.state.blocks.forEach(block => {
+            this.migrateLegacyBlockContent(block);
+
             if (block.type === 'footer') {
                 if (!Array.isArray(block.links)) block.links = [];
-                if (typeof block.onlineEnabled !== 'boolean') block.onlineEnabled = true;
+                if (this.options.requiredFooter || typeof block.onlineEnabled !== 'boolean') {
+                    block.onlineEnabled = true;
+                }
                 if (!block.unsubscribeLabel) block.unsubscribeLabel = this.t('defaults.unsubscribe');
                 if (!block.onlineLabel) block.onlineLabel = this.t('defaults.online');
                 if (!block.socialAlign) block.socialAlign = 'center';
@@ -2176,6 +2369,8 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
                 }
 
                 (column.items || []).forEach(item => {
+                    this.migrateLegacyBlockContent(item);
+
                     if (item.type === 'text') {
                         if (!item.align) item.align = 'left';
                         if (!item.fontSize) item.fontSize = 16;

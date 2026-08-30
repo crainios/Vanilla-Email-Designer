@@ -17,10 +17,12 @@ Vanilla Email Designer provides a block-based interface for composing HTML email
 - One- and two-column layouts
 - Reorderable items inside columns
 - Single locked header and footer
+- Optional required footer with protected unsubscribe and online-version links
 - Social / website links in the footer
 - Undo / redo
 - Desktop and mobile preview
 - Editable JSON project format
+- Legacy HTML newsletter import
 - Email-oriented HTML export
 - External media-library hook
 - Internationalization with language files
@@ -58,6 +60,7 @@ import fr from '/vanilla-email-designer/src/lang/fr.js';
 
 const editor = new EmailDesigner('#emailDesigner', {
     translations: fr,
+    requiredFooter: true,
     socialIconBaseUrl: '/vanilla-email-designer/src/assets/social/',
 
     async onImageSelect() {
@@ -80,6 +83,9 @@ const project = editor.getData();
 const html = editor.getHtml();
 
 editor.load(project);
+
+// One-time migration when only an old HTML newsletter is available:
+const migratedProject = editor.importHtml(legacyHtml);
 ```
 
 The **JSON project is the editable source**.
