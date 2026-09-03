@@ -80,6 +80,18 @@
 .bted-dialog-actions { border-top: 1px solid #e2e5e9; border-bottom: 0; justify-content: flex-end; }
 .bted-dialog-head button, .bted-dialog-actions button { border: 1px solid #d1d5db; background: #fff; border-radius: 6px; padding: 7px 11px; }
 .bted-dialog textarea { width: 100%; min-height: 60vh; resize: vertical; border: 0; padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.bted-about-dialog { width: min(560px, 90vw); }
+.bted-about-dialog .bted-dialog-content { min-height: 0; }
+.bted-about-content { padding: 28px; color: #374151; font-size: 15px; line-height: 1.55; }
+.bted-about-content h2 { margin: 0; color: #111827; font-size: 24px; }
+.bted-about-content p { margin: 12px 0; }
+.bted-about-content ul { margin: 14px 0; padding-left: 22px; }
+.bted-about-content a { color: #0d6efd; overflow-wrap: anywhere; }
+.bted-about-version { color: #6b7280; font-size: 13px; }
+.bted-about-credits { margin: 22px 0; padding: 14px 16px; border-left: 3px solid #0d6efd; background: #f8fafc; }
+.bted-about-credits p { margin: 3px 0; }
+.bted-toolbar .bted-about-button { display: inline-grid; place-items: center; padding: 4px; }
+.bted-about-button img { display: block; width: 24px; height: 24px; }
 @media (max-width: 1100px) {
     .bted-app {
         grid-template-columns: 220px minmax(0, 1fr);
@@ -252,15 +264,17 @@
 
 .bted-image-actions button {
     min-width: 0;
-    border: 1px solid #cfd5dc;
-    background: #fff;
+    border: 1px solid #0d6efd;
+    background: #0d6efd;
+    color: #fff;
     border-radius: 6px;
     padding: 8px 10px;
+    cursor: pointer;
 }
 
 .bted-image-actions button:hover {
-    background: #f6f8fa;
-    border-color: #9fb5cf;
+    background: #0b5ed7;
+    border-color: #0a58ca;
 }
 
 .bted-image-preview {

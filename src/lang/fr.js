@@ -23,6 +23,7 @@ export default {
         redo: 'Rétablir',
         desktop: 'Ordinateur',
         mobile: 'Mobile',
+        about: 'À propos',
         bold: 'Gras',
         italic: 'Italique',
         underline: 'Souligné',
@@ -41,6 +42,18 @@ export default {
         moveDown: 'Descendre',
         duplicate: 'Dupliquer',
         delete: 'Supprimer'
+    },
+    about: {
+        title: 'À propos',
+        product: 'Vanilla Email Designer',
+        version: 'Version {version}',
+        description: 'Éditeur léger et visuel d’e-mails',
+        vanilla: '100 % Vanilla JavaScript',
+        noFramework: 'Sans framework',
+        github: 'GitHub',
+        idea: 'Idée de F. Milhiet',
+        programming: 'Programmation ChatGPT',
+        license: 'Licence'
     },
     emailSize: {
         estimated: 'Poids estimé',

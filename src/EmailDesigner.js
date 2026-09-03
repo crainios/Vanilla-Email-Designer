@@ -1,6 +1,8 @@
 import defaultTranslations from './lang/en.js';
 
 export default class EmailDesigner {
+    static VERSION = '0.1.6';
+
     constructor(selector, options = {}) {
         this.root = typeof selector === 'string' ? document.querySelector(selector) : selector;
         if (!this.root) throw new Error('Vanilla Email Designer: container not found');
@@ -21,6 +23,10 @@ export default class EmailDesigner {
             defaultTranslations,
             this.options.translations || {}
         );
+        this.aboutIconUrl = new URL(
+            './assets/vanilla-email-designer-icon.svg',
+            import.meta.url
+        ).href;
 
         this.state = {
             version: 1,
@@ -214,6 +220,13 @@ export default class EmailDesigner {
                         <div class="bted-toolbar-group">
                             <button type="button" data-action="save-json">JSON</button>
                             <button type="button" data-action="export-html">HTML</button>
+                            <button type="button"
+                                    class="bted-about-button"
+                                    data-action="about"
+                                    title="${this.t("toolbar.about")}"
+                                    aria-label="${this.t("toolbar.about")}">
+                                <img src="${this.aboutIconUrl}" alt="" aria-hidden="true">
+                            </button>
                         </div>
                     </div>
                     <div class="bted-stage-wrap">
@@ -274,7 +287,38 @@ export default class EmailDesigner {
                     </div>
                     <textarea data-dialog-content spellcheck="false"></textarea>
                     <div class="bted-dialog-actions">
-                        <button type="button" data-dialog-close>Fermer</button>
+                        <button type="button" data-dialog-close>${this.t("app.close")}</button>
+                    </div>
+                </div>
+            </dialog>
+
+            <dialog class="bted-dialog bted-about-dialog" data-dialog data-about-dialog>
+                <div class="bted-dialog-content">
+                    <div class="bted-dialog-head">
+                        <strong>${this.t("about.title")}</strong>
+                        <button type="button" data-dialog-close aria-label="${this.t("app.close")}">×</button>
+                    </div>
+                    <div class="bted-about-content">
+                        <h2>${this.t("about.product")}</h2>
+                        <p class="bted-about-version">${this.t("about.version", { version: EmailDesigner.VERSION })}</p>
+                        <p>${this.t("about.description")}</p>
+                        <ul>
+                            <li>${this.t("about.vanilla")}</li>
+                            <li>${this.t("about.noFramework")}</li>
+                        </ul>
+                        <p>
+                            <a href="https://github.com/crainios/Vanilla-Email-Designer"
+                               target="_blank"
+                               rel="noopener noreferrer"><strong>${this.t("about.github")}</strong></a>
+                        </p>
+                        <div class="bted-about-credits">
+                            <p>${this.t("about.idea")}</p>
+                            <p>${this.t("about.programming")}</p>
+                        </div>
+                        <p><strong>${this.t("about.license")}:</strong> AGPL-3.0</p>
+                    </div>
+                    <div class="bted-dialog-actions">
+                        <button type="button" data-dialog-close>${this.t("app.close")}</button>
                     </div>
                 </div>
             </dialog>
@@ -1316,13 +1360,19 @@ export default class EmailDesigner {
         if (action === 'redo') this.redo();
         if (action === 'save-json') this.showDialog('Projet JSON', JSON.stringify(this.getData(), null, 2));
         if (action === 'export-html') this.showDialog(this.t('dialogs.html'), this.getHtml());
+        if (action === 'about') this.showAboutDialog();
     }
 
     showDialog(title, content) {
-        const dialog = this.root.querySelector('[data-dialog]');
+        const dialog = this.root.querySelector('[data-dialog]:not([data-about-dialog])');
         dialog.querySelector('[data-dialog-title]').textContent = title;
         dialog.querySelector('[data-dialog-content]').value = content;
         dialog.showModal();
+    }
+
+    showAboutDialog() {
+        const dialog = this.root.querySelector('[data-about-dialog]');
+        if (dialog && !dialog.open) dialog.showModal();
     }
 
     addBlock(type, index = null) {

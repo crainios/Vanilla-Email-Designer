@@ -9,6 +9,8 @@
 - Document the one-time HTML-to-JSON migration workflow
 - Add the `requiredFooter` initialization option with automatic migration and deletion protection
 - Keep the empty-editor insertion guidance visible when only structural blocks are present
+- Add a translated About dialog with version, project credits, license and GitHub link
+- Add the project SVG icon and use it for the About toolbar button
 
 ## 0.1.5
 

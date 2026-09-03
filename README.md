@@ -26,6 +26,7 @@ Vanilla Email Designer provides a block-based interface for composing HTML email
 - Email-oriented HTML export
 - External media-library hook
 - Internationalization with language files
+- About dialog with project information, license and GitHub link
 - English fallback and French translation included
 - No framework and no build tool required
 
