@@ -87,6 +87,7 @@ export default {
         link: 'Enlace',
         widthPercent: 'Anchura %',
         background: 'Fondo',
+        backgroundColor: 'Color de fondo',
         thickness: 'Grosor',
         height: 'Altura',
         gap: 'Espacio entre columnas',

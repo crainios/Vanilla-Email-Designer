@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.8
+
+- Add a block background-color property to heading and text components
+- Apply heading and text backgrounds in both the editor and exported email HTML
+- Migrate older JSON v1 projects using the project content background color
+- Fall back to the existing toolbar translation when an older language file lacks the new background-color property label
+
+## 0.1.7
+
+- Fix contextual toolbar coordinates inside the scrollable editing stage
+- Reposition the contextual toolbar during editor, page and responsive scrolling
+- Keep the toolbar within the visible horizontal and vertical editor bounds
+- Allow horizontal toolbar scrolling on narrow screens
+
 ## 0.1.6
 
 - Add `importHtml()` for migrating legacy HTML newsletters to editable JSON v1 projects

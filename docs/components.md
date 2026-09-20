@@ -23,6 +23,7 @@ Properties include:
 
 - font size;
 - text color;
+- background color;
 - padding;
 - border width and color.
 
@@ -40,6 +41,8 @@ Inline text tools provide:
 
 Rich text block using `contenteditable`.
 
+The block background color and padding are configurable from the properties panel.
+
 The toolbar supports:
 
 - bold;
@@ -47,6 +50,7 @@ The toolbar supports:
 - underline;
 - font size;
 - text color;
+- background color for the selected text;
 - alignment;
 - links;
 - remove formatting.

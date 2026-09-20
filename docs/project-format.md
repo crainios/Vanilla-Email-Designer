@@ -75,6 +75,7 @@ The exact fields depend on the component type.
 When loading older version-1 projects, the editor normalizes some missing fields, including:
 
 - border defaults;
+- heading and text block background defaults;
 - footer defaults;
 - nested-column text defaults;
 - structural header / footer position.

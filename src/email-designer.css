@@ -196,6 +196,9 @@
 .bted-inline-toolbar {
     position: absolute;
     display: flex;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: calc(100% - 16px);
     gap: 2px;
     padding: 4px;
     background: #111827;
@@ -206,11 +209,17 @@
     pointer-events: none;
     z-index: 50;
     transition: opacity .1s ease;
+    overflow-x: auto;
+    scrollbar-width: thin;
 }
 
 .bted-inline-toolbar.is-visible {
     opacity: 1;
     pointer-events: auto;
+}
+
+.bted-inline-toolbar > * {
+    flex: 0 0 auto;
 }
 
 .bted-inline-toolbar button {

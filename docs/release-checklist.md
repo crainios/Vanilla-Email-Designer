@@ -20,6 +20,7 @@ Use this checklist before publishing a release.
 - [ ] footer is unique and locked at the bottom
 - [ ] text paste is sanitized to plain text
 - [ ] text formatting works
+- [ ] heading and text block background colors are preserved in editor and export
 - [ ] one-column nested items work
 - [ ] two-column nested items work
 - [ ] images use the application picker callback

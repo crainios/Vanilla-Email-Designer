@@ -1,7 +1,7 @@
 import defaultTranslations from './lang/en.js';
 
 export default class EmailDesigner {
-    static VERSION = '0.1.6';
+    static VERSION = '0.1.8';
 
     constructor(selector, options = {}) {
         this.root = typeof selector === 'string' ? document.querySelector(selector) : selector;
@@ -51,6 +51,7 @@ export default class EmailDesigner {
         this.history = [];
         this.future = [];
         this.draggedId = null;
+        this.inlineToolbarFrame = null;
 
         this.renderShell();
         this.bindShellEvents();
@@ -107,9 +108,12 @@ export default class EmailDesigner {
     createBlock(type) {
         const id = this.uid();
         const common = { id, type };
+        const defaultBackgroundColor = this.state?.settings?.contentBackgroundColor
+            || this.options.contentBackgroundColor
+            || '#ffffff';
         const blocks = {
-            heading: { ...common, content: this.t('defaults.heading'), options: { align: 'left', fontSize: 28, color: '#111827', padding: 20 } },
-            text: { ...common, content: this.t('defaults.text'), options: { align: 'left', fontSize: 16, color: '#374151', padding: 20 } },
+            heading: { ...common, content: this.t('defaults.heading'), options: { align: 'left', fontSize: 28, color: '#111827', backgroundColor: defaultBackgroundColor, padding: 20 } },
+            text: { ...common, content: this.t('defaults.text'), options: { align: 'left', fontSize: 16, color: '#374151', backgroundColor: defaultBackgroundColor, padding: 20 } },
             image: { ...common, src: 'https://placehold.co/600x260?text=Image', alt: 'Image', href: '', options: { width: 100, padding: 0 } },
             button: { ...common, content: this.t('defaults.button'), href: '#', options: { align: 'left', backgroundColor: '#0d6efd', color: '#ffffff', padding: 20 } },
             divider: { ...common, options: { color: '#d1d5db', thickness: 1, padding: 20 } },
@@ -710,8 +714,19 @@ export default class EmailDesigner {
         });
 
         document.addEventListener('selectionchange', () => {
-            this.updateInlineToolbar();
+            this.scheduleInlineToolbarUpdate();
         });
+
+        // L'événement scroll ne remonte pas normalement. L'écoute en capture
+        // couvre le défilement interne de la scène ainsi que celui de la page
+        // dans la disposition responsive.
+        window.addEventListener('scroll', () => {
+            this.scheduleInlineToolbarUpdate();
+        }, { capture: true, passive: true });
+
+        window.addEventListener('resize', () => {
+            this.scheduleInlineToolbarUpdate();
+        }, { passive: true });
     }
 
     async handleImageAction(action) {
@@ -1099,6 +1114,15 @@ export default class EmailDesigner {
         return editable;
     }
 
+    scheduleInlineToolbarUpdate() {
+        if (this.inlineToolbarFrame) cancelAnimationFrame(this.inlineToolbarFrame);
+
+        this.inlineToolbarFrame = requestAnimationFrame(() => {
+            this.inlineToolbarFrame = null;
+            this.updateInlineToolbar();
+        });
+    }
+
     updateInlineToolbar() {
         const toolbar = this.root.querySelector('[data-inline-toolbar]');
         if (!toolbar) return;
@@ -1119,11 +1143,52 @@ export default class EmailDesigner {
             return;
         }
 
-        const wrap = this.root.querySelector('.bted-stage-wrap').getBoundingClientRect();
+        const stageWrap = this.root.querySelector('.bted-stage-wrap');
+        const wrap = stageWrap.getBoundingClientRect();
 
-        toolbar.style.left = `${rect.left - wrap.left + rect.width / 2}px`;
-        toolbar.style.top = `${rect.top - wrap.top - 44}px`;
+        // Ne pas laisser une barre orpheline lorsque la sélection est sortie
+        // de la zone visible de l'éditeur.
+        if (
+            rect.bottom < wrap.top
+            || rect.top > wrap.bottom
+            || rect.right < wrap.left
+            || rect.left > wrap.right
+        ) {
+            toolbar.classList.remove('is-visible');
+            return;
+        }
+
         toolbar.classList.add('is-visible');
+
+        const toolbarWidth = toolbar.offsetWidth;
+        const toolbarHeight = toolbar.offsetHeight;
+        const edgeGap = 8;
+        const selectionCenter = rect.left + rect.width / 2;
+        const minimumCenter = wrap.left + edgeGap + toolbarWidth / 2;
+        const maximumCenter = wrap.right - edgeGap - toolbarWidth / 2;
+
+        let viewportLeft = selectionCenter;
+        if (minimumCenter <= maximumCenter) {
+            viewportLeft = Math.min(Math.max(viewportLeft, minimumCenter), maximumCenter);
+        } else {
+            viewportLeft = wrap.left + wrap.width / 2;
+        }
+
+        let viewportTop = rect.top - toolbarHeight - edgeGap;
+
+        if (viewportTop < wrap.top + edgeGap) {
+            viewportTop = rect.bottom + edgeGap;
+        }
+
+        viewportTop = Math.min(
+            Math.max(viewportTop, wrap.top + edgeGap),
+            Math.max(wrap.top + edgeGap, wrap.bottom - toolbarHeight - edgeGap)
+        );
+
+        // La barre est positionnée dans le contenu scrollable : il faut donc
+        // convertir les coordonnées de la fenêtre en coordonnées de contenu.
+        toolbar.style.left = `${viewportLeft - wrap.left + stageWrap.scrollLeft}px`;
+        toolbar.style.top = `${viewportTop - wrap.top + stageWrap.scrollTop}px`;
     }
 
     applyTextColor(color) {
@@ -1758,6 +1823,9 @@ export default class EmailDesigner {
 
     ensureBlockBorderOptions(block) {
         if (!block.options) block.options = {};
+        if (['heading', 'text'].includes(block.type) && !block.options.backgroundColor) {
+            block.options.backgroundColor = this.state.settings.contentBackgroundColor || '#ffffff';
+        }
         if (block.options.borderWidth === undefined) block.options.borderWidth = 0;
         if (!block.options.borderColor) block.options.borderColor = '#d1d5db';
     }
@@ -1776,10 +1844,10 @@ export default class EmailDesigner {
     renderEditorBlock(block) {
         const o = block.options || {};
         if (block.type === 'heading') {
-            return `<div style="padding:${o.padding}px;"><h2 data-inline-edit="heading" contenteditable="true" spellcheck="true" style="margin:0;font-size:${o.fontSize}px;color:${o.color};text-align:${o.align}">${this.escapeHtml(block.content)}</h2></div>`;
+            return `<div style="padding:${o.padding}px;background:${o.backgroundColor};"><h2 data-inline-edit="heading" contenteditable="true" spellcheck="true" style="margin:0;font-size:${o.fontSize}px;color:${o.color};text-align:${o.align}">${this.escapeHtml(block.content)}</h2></div>`;
         }
         if (block.type === 'text') {
-            return `<div data-inline-edit="text" contenteditable="true" spellcheck="true" style="padding:${o.padding}px;text-align:${o.align};font-size:${o.fontSize}px;color:${o.color}">${block.content}</div>`;
+            return `<div data-inline-edit="text" contenteditable="true" spellcheck="true" style="padding:${o.padding}px;background:${o.backgroundColor};text-align:${o.align};font-size:${o.fontSize}px;color:${o.color}">${block.content}</div>`;
         }
         if (block.type === 'image') {
             return `<div style="padding:${o.padding}px;text-align:center">${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank" rel="noopener">` : ''}<img src="${this.escapeAttr(block.src)}" alt="${this.escapeAttr(block.alt)}" style="display:block;width:${o.width}%;max-width:100%;height:auto;margin:auto">${block.href ? '</a>' : ''}</div>`;
@@ -1894,6 +1962,9 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
         const number = (label, prop, value, min = 0, max = 100) => fields.push(this.field(label, `<input type="number" min="${min}" max="${max}" data-prop="${prop}" value="${value}">`));
         const color = (label, prop, value) => fields.push(this.field(label, `<input type="color" data-prop="${prop}" value="${value}">`));
         const select = (label, prop, value, values) => fields.push(this.field(label, `<select data-prop="${prop}">${values.map(v => `<option value="${v}" ${v === value ? 'selected' : ''}>${v}</option>`).join('')}</select>`));
+        const backgroundColorLabel = this.t('properties.backgroundColor') === 'properties.backgroundColor'
+            ? this.t('toolbar.backgroundColor')
+            : this.t('properties.backgroundColor');
 
         const selectedColumnItem = this.getSelectedColumnItem();
         if (selectedColumnItem) {
@@ -1942,12 +2013,14 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
             text(this.t('properties.text'), 'content', block.content);
             number(this.t('properties.size'), 'options.fontSize', block.options.fontSize, 12, 72);
             color(this.t('properties.color'), 'options.color', block.options.color);
+            color(backgroundColorLabel, 'options.backgroundColor', block.options.backgroundColor);
             number(this.t('properties.padding'), 'options.padding', block.options.padding, 0, 80);
         }
 
         if (block.type === 'text') {
             fields.push(`<div class="bted-inline-hint">${this.t('hints.textInline')}</div>`);
             fields.push(this.field('HTML du texte', `<textarea data-prop="content" rows="8">${this.escapeHtml(block.content)}</textarea>`));
+            color(backgroundColorLabel, 'options.backgroundColor', block.options.backgroundColor);
             number(this.t('properties.padding'), 'options.padding', block.options.padding, 0, 80);
         }
 
@@ -2527,10 +2600,10 @@ ${blocks}
     renderEmailBlock(block) {
         const o = block.options || {};
         if (block.type === 'heading') {
-            return `<tr><td class="email-pad" style="padding:${o.padding}px;text-align:${o.align};"><h2 style="margin:0;font-family:Arial,sans-serif;font-size:${o.fontSize}px;line-height:1.25;color:${o.color};">${this.escapeHtml(block.content)}</h2></td></tr>`;
+            return `<tr><td class="email-pad" bgcolor="${this.escapeAttr(o.backgroundColor)}" style="padding:${o.padding}px;background:${o.backgroundColor};text-align:${o.align};"><h2 style="margin:0;font-family:Arial,sans-serif;font-size:${o.fontSize}px;line-height:1.25;color:${o.color};">${this.escapeHtml(block.content)}</h2></td></tr>`;
         }
         if (block.type === 'text') {
-            return `<tr><td class="email-pad" style="padding:${o.padding}px;text-align:${o.align};font-family:Arial,sans-serif;font-size:${o.fontSize}px;line-height:1.5;color:${o.color};">${block.content}</td></tr>`;
+            return `<tr><td class="email-pad" bgcolor="${this.escapeAttr(o.backgroundColor)}" style="padding:${o.padding}px;background:${o.backgroundColor};text-align:${o.align};font-family:Arial,sans-serif;font-size:${o.fontSize}px;line-height:1.5;color:${o.color};">${block.content}</td></tr>`;
         }
         if (block.type === 'image') {
             const img = `<img src="${this.escapeAttr(block.src)}" alt="${this.escapeAttr(block.alt)}" width="${Math.round(this.state.settings.width * o.width / 100)}" style="display:block;width:${o.width}%;max-width:100%;height:auto;border:0;margin:0 auto;">`;

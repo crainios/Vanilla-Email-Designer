@@ -87,6 +87,7 @@ export default {
         link: 'Link',
         widthPercent: 'Width %',
         background: 'Background',
+        backgroundColor: 'Background color',
         thickness: 'Thickness',
         height: 'Height',
         gap: 'Column gap',
