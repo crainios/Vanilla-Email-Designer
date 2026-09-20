@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.12
+
+- Add padding and border properties to text items inside column components
+- Apply nested text padding and borders in the editor and exported email HTML
+- Add compatible defaults when loading older JSON v1 projects
+
+## 0.1.11
+
+- Add a background-color property to text items inside one- and two-column components
+- Apply nested text backgrounds in the editor and exported email HTML
+- Preserve the visual appearance of older JSON v1 projects during migration
+
 ## 0.1.10
 
 - Resize top-level and column images directly with a mouse or pointer handle

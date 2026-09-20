@@ -110,6 +110,7 @@ Nested items may include:
 
 Nested items can be reordered or removed.
 Nested images can also be resized with the same pointer handle.
+Nested text items have their own text color, background color, padding and border properties.
 
 ## Two columns
 

@@ -1,7 +1,7 @@
 import defaultTranslations from './lang/en.js';
 
 export default class EmailDesigner {
-    static VERSION = '0.1.10';
+    static VERSION = '0.1.12';
 
     constructor(selector, options = {}) {
         this.root = typeof selector === 'string' ? document.querySelector(selector) : selector;
@@ -126,7 +126,7 @@ export default class EmailDesigner {
                     {
                         id: this.uid(),
                         items: [
-                            { id: this.uid(), type: 'text', content: this.t('defaults.column'), align: 'left', fontSize: 12, color: '#374151' }
+                            { id: this.uid(), type: 'text', content: this.t('defaults.column'), align: 'left', fontSize: 12, color: '#374151', backgroundColor: '#ffffff', padding: 0, borderWidth: 0, borderColor: '#d1d5db' }
                         ]
                     }
                 ],
@@ -797,7 +797,7 @@ export default class EmailDesigner {
 
     createColumnItem(type) {
         if (type === 'text') {
-            return { id: this.uid(), type: 'text', content: this.t('defaults.newText'), align: 'left', fontSize: 12, color: '#374151' };
+            return { id: this.uid(), type: 'text', content: this.t('defaults.newText'), align: 'left', fontSize: 12, color: '#374151', backgroundColor: '#ffffff', padding: 0, borderWidth: 0, borderColor: '#d1d5db' };
         }
 
         if (type === 'image') {
@@ -833,6 +833,9 @@ export default class EmailDesigner {
 
         const item = this.createColumnItem(type);
         if (!item) return;
+        if (item.type === 'text') {
+            item.backgroundColor = block.options?.backgroundColor || '#ffffff';
+        }
 
         this.commit(() => {
             if (!Array.isArray(column.items)) column.items = [];
@@ -917,7 +920,7 @@ export default class EmailDesigner {
                              data-item-id="${item.id}"
                              contenteditable="true"
                              spellcheck="true"
-                             style="text-align:${item.align || 'left'};font-size:${item.fontSize || 12}pt;color:${item.color || '#374151'};">${item.content}</div>
+                             style="text-align:${item.align || 'left'};font-size:${item.fontSize || 12}pt;color:${item.color || '#374151'};background:${item.backgroundColor || block.options?.backgroundColor || '#ffffff'};padding:${Number(item.padding) || 0}px;border:${Number(item.borderWidth) || 0}px solid ${item.borderColor || '#d1d5db'};box-sizing:border-box;">${item.content}</div>
                     </div>`;
             }
 
@@ -1079,7 +1082,7 @@ export default class EmailDesigner {
     renderColumnEmailItems(column) {
         return (column.items || []).map(item => {
             if (item.type === 'text') {
-                return `<div style="font-family:Arial,sans-serif;font-size:${item.fontSize || 12}pt;line-height:1.5;color:${item.color || '#374151'};text-align:${item.align || 'left'};">${item.content}</div>`;
+                return `<div style="font-family:Arial,sans-serif;font-size:${item.fontSize || 12}pt;line-height:1.5;color:${item.color || '#374151'};background:${item.backgroundColor || '#ffffff'};text-align:${item.align || 'left'};padding:${Number(item.padding) || 0}px;border:${Number(item.borderWidth) || 0}px solid ${item.borderColor || '#d1d5db'};box-sizing:border-box;">${item.content}</div>`;
             }
 
             if (item.type === 'image') {
@@ -2106,7 +2109,12 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
                 fields.push(this.field('HTML du texte', `<textarea data-prop="content" rows="8">${this.escapeHtml(item.content)}</textarea>`));
                 number(this.t('properties.size'), 'fontSize', item.fontSize || 12, 6, 54);
                 color(this.t('properties.color'), 'color', item.color || '#374151');
+                color(backgroundColorLabel, 'backgroundColor', item.backgroundColor || block.options?.backgroundColor || '#ffffff');
+                number(this.t('properties.padding'), 'padding', item.padding ?? 0, 0, 80);
                 select(this.t('properties.alignment'), 'align', item.align || 'left', ['left', 'center', 'right', 'justify']);
+                fields.push(`<div class="bted-properties-section-title">${this.t('properties.border')}</div>`);
+                number(this.t('properties.borderWidth'), 'borderWidth', item.borderWidth ?? 0, 0, 20);
+                color(this.t('properties.borderColor'), 'borderColor', item.borderColor || '#d1d5db');
             }
 
             if (item.type === 'image') {
@@ -2660,7 +2668,11 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
                     column.items = [{
                         id: this.uid(),
                         type: 'text',
-                        content: column.content || this.t('defaults.column')
+                        content: column.content || this.t('defaults.column'),
+                        backgroundColor: block.options?.backgroundColor || '#ffffff',
+                        padding: 0,
+                        borderWidth: 0,
+                        borderColor: '#d1d5db'
                     }];
                     delete column.content;
                 }
@@ -2672,6 +2684,12 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
                         if (!item.align) item.align = 'left';
                         if (!item.fontSize) item.fontSize = 12;
                         if (!item.color) item.color = '#374151';
+                        if (!item.backgroundColor) {
+                            item.backgroundColor = block.options?.backgroundColor || '#ffffff';
+                        }
+                        if (item.padding === undefined) item.padding = 0;
+                        if (item.borderWidth === undefined) item.borderWidth = 0;
+                        if (!item.borderColor) item.borderColor = '#d1d5db';
                     }
                     if (item.type === 'image') {
                         if (typeof item.embedded !== 'boolean') item.embedded = false;

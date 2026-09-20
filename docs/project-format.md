@@ -81,6 +81,7 @@ When loading older version-1 projects, the editor normalizes some missing fields
 - pixel-to-point font-size conversion when `settings.fontSizeUnit` is missing;
 - footer defaults;
 - nested-column text defaults;
+- nested-column text background colors, padding and borders, with compatible defaults when missing;
 - structural header / footer position.
 - the default maximum email size when `settings.maxEmailSizeKb` is missing.
 - a required footer when the initialization option `requiredFooter` is enabled.
