@@ -48,7 +48,7 @@ const project = editor.importHtml(legacyHtml);
 Options:
 
 - `contentSelector`: CSS selector for the part of the document to import
-- `align`, `fontSize`, `color`, `padding`: imported block presentation
+- `align`, `fontSize` (in points), `color`, `padding`: imported block presentation
 - `settings`: optional project presentation settings
 
 This method preserves legacy HTML but does not reconstruct it as native

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.10
+
+- Resize top-level and column images directly with a mouse or pointer handle
+- Preserve image proportions and persist widths from 10% to 100%
+- Record a single undo history entry when a resize gesture finishes
+
+## 0.1.9
+
+- Use points (`pt`) instead of pixels for newsletter text sizes
+- Convert existing JSON v1 font sizes from pixels to points while preserving their visual scale
+- Convert editor-generated inline `font-size` declarations during migration and legacy HTML import
+- Persist `settings.fontSizeUnit` so projects are converted only once
+
 ## 0.1.8
 
 - Add a block background-color property to heading and text components

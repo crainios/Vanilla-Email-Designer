@@ -1,7 +1,7 @@
 import defaultTranslations from './lang/en.js';
 
 export default class EmailDesigner {
-    static VERSION = '0.1.8';
+    static VERSION = '0.1.10';
 
     constructor(selector, options = {}) {
         this.root = typeof selector === 'string' ? document.querySelector(selector) : selector;
@@ -35,7 +35,8 @@ export default class EmailDesigner {
                 backgroundColor: this.options.backgroundColor,
                 contentBackgroundColor: this.options.contentBackgroundColor,
                 maxEmailSizeKb: Math.max(1, Number(this.options.maxEmailSizeKb) || 1024),
-                requiredFooter: Boolean(this.options.requiredFooter)
+                requiredFooter: Boolean(this.options.requiredFooter),
+                fontSizeUnit: 'pt'
             },
             blocks: []
         };
@@ -52,6 +53,7 @@ export default class EmailDesigner {
         this.future = [];
         this.draggedId = null;
         this.inlineToolbarFrame = null;
+        this.imageResize = null;
 
         this.renderShell();
         this.bindShellEvents();
@@ -112,8 +114,8 @@ export default class EmailDesigner {
             || this.options.contentBackgroundColor
             || '#ffffff';
         const blocks = {
-            heading: { ...common, content: this.t('defaults.heading'), options: { align: 'left', fontSize: 28, color: '#111827', backgroundColor: defaultBackgroundColor, padding: 20 } },
-            text: { ...common, content: this.t('defaults.text'), options: { align: 'left', fontSize: 16, color: '#374151', backgroundColor: defaultBackgroundColor, padding: 20 } },
+            heading: { ...common, content: this.t('defaults.heading'), options: { align: 'left', fontSize: 21, color: '#111827', backgroundColor: defaultBackgroundColor, padding: 20 } },
+            text: { ...common, content: this.t('defaults.text'), options: { align: 'left', fontSize: 12, color: '#374151', backgroundColor: defaultBackgroundColor, padding: 20 } },
             image: { ...common, src: 'https://placehold.co/600x260?text=Image', alt: 'Image', href: '', options: { width: 100, padding: 0 } },
             button: { ...common, content: this.t('defaults.button'), href: '#', options: { align: 'left', backgroundColor: '#0d6efd', color: '#ffffff', padding: 20 } },
             divider: { ...common, options: { color: '#d1d5db', thickness: 1, padding: 20 } },
@@ -124,7 +126,7 @@ export default class EmailDesigner {
                     {
                         id: this.uid(),
                         items: [
-                            { id: this.uid(), type: 'text', content: this.t('defaults.column'), align: 'left', fontSize: 16, color: '#374151' }
+                            { id: this.uid(), type: 'text', content: this.t('defaults.column'), align: 'left', fontSize: 12, color: '#374151' }
                         ]
                     }
                 ],
@@ -178,7 +180,7 @@ export default class EmailDesigner {
                 links: [],
                 options: {
                     align: 'center',
-                    fontSize: 12,
+                    fontSize: 9,
                     color: '#6b7280',
                     linkColor: '#0d6efd',
                     backgroundColor: '#f8fafc',
@@ -240,15 +242,17 @@ export default class EmailDesigner {
                             <button type="button" data-format="underline" title="${this.t("toolbar.underline")}"><u>U</u></button>
                             <select class="bted-font-size" data-font-size title="${this.t("toolbar.fontSize")}" aria-label="${this.t("toolbar.fontSize")}">
                                 <option value="">${this.t("toolbar.fontSize")}</option>
-                                <option value="12">12</option>
-                                <option value="14">14</option>
-                                <option value="16">16</option>
-                                <option value="18">18</option>
-                                <option value="20">20</option>
-                                <option value="24">24</option>
-                                <option value="28">28</option>
-                                <option value="32">32</option>
-                                <option value="36">36</option>
+                                <option value="9">9 pt</option>
+                                <option value="10">10 pt</option>
+                                <option value="11">11 pt</option>
+                                <option value="12">12 pt</option>
+                                <option value="14">14 pt</option>
+                                <option value="16">16 pt</option>
+                                <option value="18">18 pt</option>
+                                <option value="20">20 pt</option>
+                                <option value="24">24 pt</option>
+                                <option value="28">28 pt</option>
+                                <option value="32">32 pt</option>
                             </select>
                             <label class="bted-text-color" title="${this.t("toolbar.textColor")}">
                                 <span>A</span>
@@ -341,6 +345,12 @@ export default class EmailDesigner {
         });
 
         this.root.addEventListener('click', (event) => {
+            if (event.target.closest('[data-image-resize-handle]')) {
+                event.preventDefault();
+                event.stopPropagation();
+                return;
+            }
+
             const dialogClose = event.target.closest('[data-dialog-close]');
             if (dialogClose) {
                 const dialog = dialogClose.closest('[data-dialog]');
@@ -611,6 +621,12 @@ export default class EmailDesigner {
         });
 
         this.root.addEventListener('pointerdown', (event) => {
+            const resizeHandle = event.target.closest('[data-image-resize-handle]');
+            if (resizeHandle) {
+                this.startImageResize(resizeHandle, event);
+                return;
+            }
+
             const editable = event.target.closest('[data-inline-edit]');
             if (!editable) return;
 
@@ -620,6 +636,10 @@ export default class EmailDesigner {
             block.setAttribute('draggable', 'false');
             block.classList.add('is-editing');
         });
+
+        this.root.addEventListener('pointermove', (event) => this.updateImageResize(event));
+        this.root.addEventListener('pointerup', (event) => this.finishImageResize(event));
+        this.root.addEventListener('pointercancel', (event) => this.finishImageResize(event));
 
         this.root.addEventListener('focusin', (event) => {
             const editable = event.target.closest('[data-inline-edit]');
@@ -673,7 +693,12 @@ export default class EmailDesigner {
 
         const email = this.root.querySelector('[data-email]');
         email.addEventListener('dragstart', (event) => {
-            if (event.target.closest('[data-inline-edit]') || event.target.closest('.is-editing')) {
+            if (
+                event.target.closest('[data-inline-edit]')
+                || event.target.closest('.is-editing')
+                || event.target.closest('[data-image-resize-handle]')
+                || this.imageResize
+            ) {
                 event.preventDefault();
                 event.stopPropagation();
                 return;
@@ -772,7 +797,7 @@ export default class EmailDesigner {
 
     createColumnItem(type) {
         if (type === 'text') {
-            return { id: this.uid(), type: 'text', content: this.t('defaults.newText'), align: 'left', fontSize: 16, color: '#374151' };
+            return { id: this.uid(), type: 'text', content: this.t('defaults.newText'), align: 'left', fontSize: 12, color: '#374151' };
         }
 
         if (type === 'image') {
@@ -892,20 +917,29 @@ export default class EmailDesigner {
                              data-item-id="${item.id}"
                              contenteditable="true"
                              spellcheck="true"
-                             style="text-align:${item.align || 'left'};font-size:${item.fontSize || 16}px;color:${item.color || '#374151'};">${item.content}</div>
+                             style="text-align:${item.align || 'left'};font-size:${item.fontSize || 12}pt;color:${item.color || '#374151'};">${item.content}</div>
                     </div>`;
             }
 
             if (item.type === 'image') {
+                const width = this.normalizeImageWidth(item.width);
                 return `
                     <div class="bted-column-item${item.id === this.selectedColumnItemId ? ' is-selected' : ''}" data-column-item-id="${item.id}" data-column-id="${column.id}" style="${item.id === this.selectedColumnItemId ? 'border-color:#0d6efd;' : ''}">
                         ${controls}
                         <div class="bted-column-image">
-                            ${item.href ? `<a href="${this.escapeAttr(item.href)}" target="_blank" rel="noopener">` : ''}
-                            <img src="${this.escapeAttr(item.src)}"
-                                 alt="${this.escapeAttr(item.alt)}"
-                                 style="width:${item.width}%;max-width:100%;height:auto;">
-                            ${item.href ? '</a>' : ''}
+                            <div class="bted-resizable-image"
+                                 data-image-resize
+                                 data-block-id="${block.id}"
+                                 data-column-id="${column.id}"
+                                 data-item-id="${item.id}"
+                                 style="width:${width}%">
+                                ${item.href ? `<a href="${this.escapeAttr(item.href)}" target="_blank" rel="noopener">` : ''}
+                                <img src="${this.escapeAttr(item.src)}"
+                                     alt="${this.escapeAttr(item.alt)}"
+                                     draggable="false">
+                                ${item.href ? '</a>' : ''}
+                                ${this.renderImageResizeHandle(width)}
+                            </div>
                         </div>
                     </div>`;
             }
@@ -945,10 +979,107 @@ export default class EmailDesigner {
             </div>`;
     }
 
+    normalizeImageWidth(value) {
+        return Math.min(100, Math.max(10, Math.round(Number(value) || 100)));
+    }
+
+    renderImageResizeHandle(width) {
+        const label = this.t('properties.resizeImage');
+        return `<button type="button"
+                        class="bted-image-resize-handle"
+                        data-image-resize-handle
+                        title="${this.escapeAttr(label)}"
+                        aria-label="${this.escapeAttr(label)}"
+                        aria-valuemin="10"
+                        aria-valuemax="100"
+                        aria-valuenow="${width}"></button>`;
+    }
+
+    startImageResize(handle, event) {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+        const element = handle.closest('[data-image-resize]');
+        const block = this.state.blocks.find(item => item.id === element?.dataset.blockId);
+        if (!element || !block) return;
+
+        let target = block.options;
+
+        if (element.dataset.itemId) {
+            const column = block.columns?.find(item => item.id === element.dataset.columnId);
+            target = column?.items?.find(item => item.id === element.dataset.itemId);
+            if (!target || target.type !== 'image') return;
+            this.selectedColumnId = column.id;
+            this.selectedColumnItemId = target.id;
+        } else if (block.type !== 'image') {
+            return;
+        } else {
+            this.selectedColumnId = null;
+            this.selectedColumnItemId = null;
+        }
+
+        const containerWidth = element.parentElement?.getBoundingClientRect().width || 0;
+        if (!containerWidth) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        this.selectedId = block.id;
+
+        const width = this.normalizeImageWidth(target.width);
+        target.width = width;
+        this.imageResize = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startWidth: width,
+            currentWidth: width,
+            containerWidth,
+            element,
+            handle,
+            target
+        };
+
+        element.classList.add('is-resizing');
+        this.root.querySelector('.bted-app')?.classList.add('is-resizing-image');
+        handle.setPointerCapture?.(event.pointerId);
+    }
+
+    updateImageResize(event) {
+        const resize = this.imageResize;
+        if (!resize || event.pointerId !== resize.pointerId) return;
+
+        event.preventDefault();
+        const delta = ((event.clientX - resize.startX) / resize.containerWidth) * 100;
+        const width = this.normalizeImageWidth(resize.startWidth + delta);
+        if (width === resize.currentWidth) return;
+
+        resize.currentWidth = width;
+        resize.target.width = width;
+        resize.element.style.width = `${width}%`;
+        resize.handle.setAttribute('aria-valuenow', String(width));
+    }
+
+    finishImageResize(event) {
+        const resize = this.imageResize;
+        if (!resize || event.pointerId !== resize.pointerId) return;
+
+        if (resize.handle.hasPointerCapture?.(event.pointerId)) {
+            resize.handle.releasePointerCapture(event.pointerId);
+        }
+        resize.element.classList.remove('is-resizing');
+        this.root.querySelector('.bted-app')?.classList.remove('is-resizing-image');
+        this.imageResize = null;
+
+        if (resize.currentWidth !== resize.startWidth) {
+            this.pushHistory();
+            this.future = [];
+        }
+
+        this.render();
+    }
+
     renderColumnEmailItems(column) {
         return (column.items || []).map(item => {
             if (item.type === 'text') {
-                return `<div style="font-family:Arial,sans-serif;font-size:${item.fontSize || 16}px;line-height:1.5;color:${item.color || '#374151'};text-align:${item.align || 'left'};">${item.content}</div>`;
+                return `<div style="font-family:Arial,sans-serif;font-size:${item.fontSize || 12}pt;line-height:1.5;color:${item.color || '#374151'};text-align:${item.align || 'left'};">${item.content}</div>`;
             }
 
             if (item.type === 'image') {
@@ -960,7 +1091,7 @@ export default class EmailDesigner {
                 return `<div style="padding:8px 0;text-align:${item.align};">
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="display:inline-table;">
 <tr><td bgcolor="${item.backgroundColor}" style="border-radius:5px;">
-<a href="${this.escapeAttr(item.href)}" target="_blank" style="display:inline-block;padding:10px 16px;font-family:Arial,sans-serif;font-size:15px;color:${item.color};text-decoration:none;">${this.escapeHtml(item.content)}</a>
+<a href="${this.escapeAttr(item.href)}" target="_blank" style="display:inline-block;padding:10px 16px;font-family:Arial,sans-serif;font-size:11.25pt;color:${item.color};text-decoration:none;">${this.escapeHtml(item.content)}</a>
 </td></tr>
 </table>
 </div>`;
@@ -1283,13 +1414,13 @@ export default class EmailDesigner {
         editable.focus();
 
         if (selection.isCollapsed) {
-            editable.style.fontSize = `${size}px`;
+            editable.style.fontSize = `${size}pt`;
         } else {
             document.execCommand('fontSize', false, '7');
 
             editable.querySelectorAll('font[size="7"]').forEach(font => {
                 const span = document.createElement('span');
-                span.style.fontSize = `${size}px`;
+                span.style.fontSize = `${size}pt`;
                 span.innerHTML = font.innerHTML;
                 font.replaceWith(span);
             });
@@ -1844,13 +1975,14 @@ export default class EmailDesigner {
     renderEditorBlock(block) {
         const o = block.options || {};
         if (block.type === 'heading') {
-            return `<div style="padding:${o.padding}px;background:${o.backgroundColor};"><h2 data-inline-edit="heading" contenteditable="true" spellcheck="true" style="margin:0;font-size:${o.fontSize}px;color:${o.color};text-align:${o.align}">${this.escapeHtml(block.content)}</h2></div>`;
+            return `<div style="padding:${o.padding}px;background:${o.backgroundColor};"><h2 data-inline-edit="heading" contenteditable="true" spellcheck="true" style="margin:0;font-size:${o.fontSize}pt;color:${o.color};text-align:${o.align}">${this.escapeHtml(block.content)}</h2></div>`;
         }
         if (block.type === 'text') {
-            return `<div data-inline-edit="text" contenteditable="true" spellcheck="true" style="padding:${o.padding}px;background:${o.backgroundColor};text-align:${o.align};font-size:${o.fontSize}px;color:${o.color}">${block.content}</div>`;
+            return `<div data-inline-edit="text" contenteditable="true" spellcheck="true" style="padding:${o.padding}px;background:${o.backgroundColor};text-align:${o.align};font-size:${o.fontSize}pt;color:${o.color}">${block.content}</div>`;
         }
         if (block.type === 'image') {
-            return `<div style="padding:${o.padding}px;text-align:center">${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank" rel="noopener">` : ''}<img src="${this.escapeAttr(block.src)}" alt="${this.escapeAttr(block.alt)}" style="display:block;width:${o.width}%;max-width:100%;height:auto;margin:auto">${block.href ? '</a>' : ''}</div>`;
+            const width = this.normalizeImageWidth(o.width);
+            return `<div style="padding:${o.padding}px;text-align:center"><div class="bted-resizable-image" data-image-resize data-block-id="${block.id}" style="width:${width}%">${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank" rel="noopener">` : ''}<img src="${this.escapeAttr(block.src)}" alt="${this.escapeAttr(block.alt)}" draggable="false">${block.href ? '</a>' : ''}${this.renderImageResizeHandle(width)}</div></div>`;
         }
         if (block.type === 'button') {
             return `<div style="padding:${o.padding}px;text-align:${o.align}"><a href="${this.escapeAttr(block.href)}" target="_blank" rel="noopener" class="bted-demo-button" style="background:${o.backgroundColor};color:${o.color};text-decoration:none">${this.escapeHtml(block.content)}</a></div>`;
@@ -1936,7 +2068,7 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
 
             return `
                 <div class="bted-footer"
-                     style="padding:${o.padding}px;background:${o.backgroundColor};text-align:${o.align};font-size:${o.fontSize}px;color:${o.color};">
+                     style="padding:${o.padding}px;background:${o.backgroundColor};text-align:${o.align};font-size:${o.fontSize}pt;color:${o.color};">
                     <div class="bted-footer-text">${this.escapeHtml(block.text)}</div>
                     <div class="bted-footer-links">
                         <a href="{{unsubscribe_url}}" target="_blank" rel="noopener" style="color:${o.linkColor};">${this.escapeHtml(block.unsubscribeLabel)}</a>
@@ -1972,7 +2104,7 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
 
             if (item.type === 'text') {
                 fields.push(this.field('HTML du texte', `<textarea data-prop="content" rows="8">${this.escapeHtml(item.content)}</textarea>`));
-                number(this.t('properties.size'), 'fontSize', item.fontSize || 16, 9, 72);
+                number(this.t('properties.size'), 'fontSize', item.fontSize || 12, 6, 54);
                 color(this.t('properties.color'), 'color', item.color || '#374151');
                 select(this.t('properties.alignment'), 'align', item.align || 'left', ['left', 'center', 'right', 'justify']);
             }
@@ -2011,7 +2143,7 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
         if (block.type === 'heading') {
             fields.push(`<div class="bted-inline-hint">${this.t('hints.headingInline')}</div>`);
             text(this.t('properties.text'), 'content', block.content);
-            number(this.t('properties.size'), 'options.fontSize', block.options.fontSize, 12, 72);
+            number(this.t('properties.size'), 'options.fontSize', block.options.fontSize, 6, 54);
             color(this.t('properties.color'), 'options.color', block.options.color);
             color(backgroundColorLabel, 'options.backgroundColor', block.options.backgroundColor);
             number(this.t('properties.padding'), 'options.padding', block.options.padding, 0, 80);
@@ -2133,7 +2265,7 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
             color(this.t('properties.textColor'), 'options.color', block.options.color);
             color(this.t('properties.linkColor'), 'options.linkColor', block.options.linkColor);
             color(this.t('properties.background'), 'options.backgroundColor', block.options.backgroundColor);
-            number(this.t('toolbar.fontSize'), 'options.fontSize', block.options.fontSize, 9, 20);
+            number(this.t('toolbar.fontSize'), 'options.fontSize', block.options.fontSize, 6, 15);
             number(this.t('properties.padding'), 'options.padding', block.options.padding, 0, 80);
 
             fields.push(this.field(this.t('properties.footerAlignment'), `
@@ -2222,7 +2354,7 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
         }
 
         const block = this.createBlock('text');
-        block.content = content;
+        block.content = this.convertInlineFontSizesToPoints(content);
 
         const allowedAlignments = ['left', 'center', 'right', 'justify'];
         if (allowedAlignments.includes(options.align)) {
@@ -2353,6 +2485,42 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
         }
     }
 
+    pixelsToPoints(value) {
+        const pixels = Number(value);
+        if (!Number.isFinite(pixels)) return value;
+        return Number((pixels * 0.75).toFixed(2));
+    }
+
+    convertInlineFontSizesToPoints(value) {
+        if (typeof value !== 'string') return value;
+
+        return value.replace(/font-size\s*:\s*(\d*\.?\d+)px\b/gi, (match, pixels) => {
+            return `font-size:${this.pixelsToPoints(pixels)}pt`;
+        });
+    }
+
+    migrateProjectFontSizesToPoints() {
+        this.state.blocks.forEach(block => {
+            if (['heading', 'text', 'footer'].includes(block.type) && block.options) {
+                block.options.fontSize = this.pixelsToPoints(block.options.fontSize);
+            }
+
+            if (block.type === 'text') {
+                block.content = this.convertInlineFontSizesToPoints(block.content);
+            }
+
+            if (!['one-column', 'two-columns'].includes(block.type)) return;
+
+            (block.columns || []).forEach(column => {
+                (column.items || []).forEach(item => {
+                    if (item.type !== 'text') return;
+                    item.fontSize = this.pixelsToPoints(item.fontSize);
+                    item.content = this.convertInlineFontSizesToPoints(item.content);
+                });
+            });
+        });
+    }
+
     getEmailSizeEstimate() {
         const htmlBytes = new TextEncoder().encode(this.getHtml()).length;
         const images = [];
@@ -2450,6 +2618,12 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
             this.state.settings = {};
         }
 
+        if (this.state.settings.fontSizeUnit !== 'pt') {
+            this.migrateProjectFontSizesToPoints();
+        }
+
+        this.state.settings.fontSizeUnit = 'pt';
+
         this.state.settings.maxEmailSizeKb = Math.max(
             1,
             Number(this.options.maxEmailSizeKb) || 1024
@@ -2496,7 +2670,7 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${image
 
                     if (item.type === 'text') {
                         if (!item.align) item.align = 'left';
-                        if (!item.fontSize) item.fontSize = 16;
+                        if (!item.fontSize) item.fontSize = 12;
                         if (!item.color) item.color = '#374151';
                     }
                     if (item.type === 'image') {
@@ -2600,17 +2774,17 @@ ${blocks}
     renderEmailBlock(block) {
         const o = block.options || {};
         if (block.type === 'heading') {
-            return `<tr><td class="email-pad" bgcolor="${this.escapeAttr(o.backgroundColor)}" style="padding:${o.padding}px;background:${o.backgroundColor};text-align:${o.align};"><h2 style="margin:0;font-family:Arial,sans-serif;font-size:${o.fontSize}px;line-height:1.25;color:${o.color};">${this.escapeHtml(block.content)}</h2></td></tr>`;
+            return `<tr><td class="email-pad" bgcolor="${this.escapeAttr(o.backgroundColor)}" style="padding:${o.padding}px;background:${o.backgroundColor};text-align:${o.align};"><h2 style="margin:0;font-family:Arial,sans-serif;font-size:${o.fontSize}pt;line-height:1.25;color:${o.color};">${this.escapeHtml(block.content)}</h2></td></tr>`;
         }
         if (block.type === 'text') {
-            return `<tr><td class="email-pad" bgcolor="${this.escapeAttr(o.backgroundColor)}" style="padding:${o.padding}px;background:${o.backgroundColor};text-align:${o.align};font-family:Arial,sans-serif;font-size:${o.fontSize}px;line-height:1.5;color:${o.color};">${block.content}</td></tr>`;
+            return `<tr><td class="email-pad" bgcolor="${this.escapeAttr(o.backgroundColor)}" style="padding:${o.padding}px;background:${o.backgroundColor};text-align:${o.align};font-family:Arial,sans-serif;font-size:${o.fontSize}pt;line-height:1.5;color:${o.color};">${block.content}</td></tr>`;
         }
         if (block.type === 'image') {
             const img = `<img src="${this.escapeAttr(block.src)}" alt="${this.escapeAttr(block.alt)}" width="${Math.round(this.state.settings.width * o.width / 100)}" style="display:block;width:${o.width}%;max-width:100%;height:auto;border:0;margin:0 auto;">`;
             return `<tr><td style="padding:${o.padding}px;text-align:center;">${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank">${img}</a>` : img}</td></tr>`;
         }
         if (block.type === 'button') {
-            return `<tr><td class="email-pad" style="padding:${o.padding}px;text-align:${o.align};"><table role="presentation" cellspacing="0" cellpadding="0" border="0" style="display:inline-table;"><tr><td bgcolor="${o.backgroundColor}" style="border-radius:5px;"><a href="${this.escapeAttr(block.href)}" target="_blank" style="display:inline-block;padding:12px 20px;font-family:Arial,sans-serif;font-size:16px;color:${o.color};text-decoration:none;">${this.escapeHtml(block.content)}</a></td></tr></table></td></tr>`;
+            return `<tr><td class="email-pad" style="padding:${o.padding}px;text-align:${o.align};"><table role="presentation" cellspacing="0" cellpadding="0" border="0" style="display:inline-table;"><tr><td bgcolor="${o.backgroundColor}" style="border-radius:5px;"><a href="${this.escapeAttr(block.href)}" target="_blank" style="display:inline-block;padding:12px 20px;font-family:Arial,sans-serif;font-size:12pt;color:${o.color};text-decoration:none;">${this.escapeHtml(block.content)}</a></td></tr></table></td></tr>`;
         }
         if (block.type === 'divider') {
             return `<tr><td class="email-pad" style="padding:${o.padding}px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="border-top:${o.thickness}px solid ${o.color};font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>`;
@@ -2624,7 +2798,7 @@ ${blocks}
 <td style="padding:${o.padding}px;background:${o.backgroundColor};">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
 <tr>
-<td style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#374151;">${this.renderColumnEmailItems(column)}</td>
+<td style="font-family:Arial,sans-serif;font-size:12pt;line-height:1.5;color:#374151;">${this.renderColumnEmailItems(column)}</td>
 </tr>
 </table>
 </td>
@@ -2637,8 +2811,8 @@ ${blocks}
 <td style="padding:${o.padding}px;background:${o.backgroundColor};">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
 <tr>
-<td class="email-column" width="${o.leftWidth}%" valign="top" style="width:${o.leftWidth}%;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#374151;padding-right:${o.gap / 2}px;">${this.renderColumnEmailItems(left)}</td>
-<td class="email-column" width="${o.rightWidth}%" valign="top" style="width:${o.rightWidth}%;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#374151;padding-left:${o.gap / 2}px;">${this.renderColumnEmailItems(right)}</td>
+<td class="email-column" width="${o.leftWidth}%" valign="top" style="width:${o.leftWidth}%;font-family:Arial,sans-serif;font-size:12pt;line-height:1.5;color:#374151;padding-right:${o.gap / 2}px;">${this.renderColumnEmailItems(left)}</td>
+<td class="email-column" width="${o.rightWidth}%" valign="top" style="width:${o.rightWidth}%;font-family:Arial,sans-serif;font-size:12pt;line-height:1.5;color:#374151;padding-left:${o.gap / 2}px;">${this.renderColumnEmailItems(right)}</td>
 </tr>
 </table>
 </td>
@@ -2670,7 +2844,7 @@ ${block.href ? `<a href="${this.escapeAttr(block.href)}" target="_blank" rel="no
 </a>`).join('');
 
             return `<tr>
-<td style="padding:${o.padding}px;background:${o.backgroundColor};text-align:${o.align};font-family:Arial,sans-serif;font-size:${o.fontSize}px;line-height:1.5;color:${o.color};">
+<td style="padding:${o.padding}px;background:${o.backgroundColor};text-align:${o.align};font-family:Arial,sans-serif;font-size:${o.fontSize}pt;line-height:1.5;color:${o.color};">
 <div style="margin-bottom:8px;">${this.escapeHtml(block.text)}</div>
 <div>
 <a href="{{unsubscribe_url}}" style="color:${o.linkColor};text-decoration:underline;">${this.escapeHtml(block.unsubscribeLabel)}</a>

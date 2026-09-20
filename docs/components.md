@@ -21,7 +21,7 @@ Editable heading block.
 
 Properties include:
 
-- font size;
+- font size in points (`pt`);
 - text color;
 - background color;
 - padding;
@@ -69,6 +69,8 @@ Image block with:
 - padding;
 - border.
 
+Its width can also be changed directly in the editor by dragging the blue handle displayed on the right edge of the image. The aspect ratio is preserved and the width remains between 10% and 100%.
+
 The editor does not upload files itself. Use `onImageSelect()` to connect your own media library.
 
 ## Button
@@ -107,6 +109,7 @@ Nested items may include:
 - button.
 
 Nested items can be reordered or removed.
+Nested images can also be resized with the same pointer handle.
 
 ## Two columns
 

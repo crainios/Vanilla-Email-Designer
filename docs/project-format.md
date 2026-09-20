@@ -11,7 +11,8 @@ Current project schema version:
     "width": 600,
     "backgroundColor": "#f3f4f6",
     "contentBackgroundColor": "#ffffff",
-    "maxEmailSizeKb": 1024
+    "maxEmailSizeKb": 1024,
+    "fontSizeUnit": "pt"
   },
   "blocks": []
 }
@@ -50,7 +51,8 @@ Typical fields:
   "width": 600,
   "backgroundColor": "#f3f4f6",
   "contentBackgroundColor": "#ffffff",
-  "maxEmailSizeKb": 1024
+  "maxEmailSizeKb": 1024,
+  "fontSizeUnit": "pt"
 }
 ```
 
@@ -76,6 +78,7 @@ When loading older version-1 projects, the editor normalizes some missing fields
 
 - border defaults;
 - heading and text block background defaults;
+- pixel-to-point font-size conversion when `settings.fontSizeUnit` is missing;
 - footer defaults;
 - nested-column text defaults;
 - structural header / footer position.
